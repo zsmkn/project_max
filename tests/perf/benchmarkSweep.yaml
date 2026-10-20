@@ -1,0 +1,106 @@
+# 效能掃描測試（NFR2 延伸）：用多種送出方式量測同一套網路，補足 benchmarkConfig.yaml
+# 只用單一併發程度（fixed-load 8）的不足。
+#
+# 為什麼要另外測：benchmarkConfig.yaml 的 fixed-load 8 表示「同時最多 8 筆未完成交易」，
+# 寫入延遲約 0.5 秒時，依 Little's law 吞吐量上限就是 8 ÷ 0.5 ≈ 16 TPS——量到的是
+# 測試本身的併發上限，不是鏈的處理上限。本檔改用以下三組測試觀察真實行為：
+#
+#   A. 相同 500 筆交易、不同送出時間窗（fixed-rate）：1 秒、2 秒、5 秒、10 秒、20 秒內送完，
+#      觀察送出速率超過處理能力時，延遲與失敗率如何變化。
+#   B. 併發掃描（fixed-load）：同時未完成交易數 8 → 256，找出吞吐量飽和點。
+#   C. 對照組：查詢在高送出速率下的表現；寫入集中在同一批車輛時的 MVCC 讀寫衝突。
+#
+# A、B 組使用 InitVehicle（每筆全新 VIN，彼此不會產生 MVCC 衝突），量測的是背書／排序／
+# 提交本身的能力。C 組的 getSummary／recordClaim 需要種子資料（npm run seed）。
+#
+# 執行：npm run benchmark:sweep（前提同 README.md：network、gateway 已啟動，已 seed、config）
+test:
+  workers:
+    number: 4
+  rounds:
+    # ---- A. 相同 500 筆、不同送出時間窗 ----
+    - label: A-500tx-in-1s
+      description: "InitVehicle 500 筆，以 500 TPS 送出（約 1 秒內送完）"
+      txNumber: 500
+      rateControl: { type: fixed-rate, opts: { tps: 500 } }
+      workload: { module: workload/initVehicle.js }
+
+    - label: A-500tx-in-2s
+      description: "InitVehicle 500 筆，以 250 TPS 送出（約 2 秒內送完）"
+      txNumber: 500
+      rateControl: { type: fixed-rate, opts: { tps: 250 } }
+      workload: { module: workload/initVehicle.js }
+
+    - label: A-500tx-in-5s
+      description: "InitVehicle 500 筆，以 100 TPS 送出（約 5 秒內送完）"
+      txNumber: 500
+      rateControl: { type: fixed-rate, opts: { tps: 100 } }
+      workload: { module: workload/initVehicle.js }
+
+    - label: A-500tx-in-10s
+      description: "InitVehicle 500 筆，以 50 TPS 送出（約 10 秒內送完）"
+      txNumber: 500
+      rateControl: { type: fixed-rate, opts: { tps: 50 } }
+      workload: { module: workload/initVehicle.js }
+
+    - label: A-500tx-in-20s
+      description: "InitVehicle 500 筆，以 25 TPS 送出（約 20 秒內送完）"
+      txNumber: 500
+      rateControl: { type: fixed-rate, opts: { tps: 25 } }
+      workload: { module: workload/initVehicle.js }
+
+    # ---- B. 併發掃描：同時未完成交易數 ----
+    - label: B-load-8
+      description: "InitVehicle 500 筆，fixed-load 8（與 benchmarkConfig.yaml 相同的併發程度）"
+      txNumber: 500
+      rateControl: { type: fixed-load, opts: { transactionLoad: 8 } }
+      workload: { module: workload/initVehicle.js }
+
+    - label: B-load-16
+      description: "InitVehicle 500 筆，fixed-load 16"
+      txNumber: 500
+      rateControl: { type: fixed-load, opts: { transactionLoad: 16 } }
+      workload: { module: workload/initVehicle.js }
+
+    - label: B-load-32
+      description: "InitVehicle 500 筆，fixed-load 32"
+      txNumber: 500
+      rateControl: { type: fixed-load, opts: { transactionLoad: 32 } }
+      workload: { module: workload/initVehicle.js }
+
+    - label: B-load-64
+      description: "InitVehicle 500 筆，fixed-load 64"
+      txNumber: 500
+      rateControl: { type: fixed-load, opts: { transactionLoad: 64 } }
+      workload: { module: workload/initVehicle.js }
+
+    - label: B-load-128
+      description: "InitVehicle 1000 筆，fixed-load 128"
+      txNumber: 1000
+      rateControl: { type: fixed-load, opts: { transactionLoad: 128 } }
+      workload: { module: workload/initVehicle.js }
+
+    - label: B-load-256
+      description: "InitVehicle 1000 筆，fixed-load 256"
+      txNumber: 1000
+      rateControl: { type: fixed-load, opts: { transactionLoad: 256 } }
+      workload: { module: workload/initVehicle.js }
+
+    # ---- C. 對照組 ----
+    - label: C-query-500tps
+      description: "GetSummary 1000 筆，以 500 TPS 送出（查詢不經排序）"
+      txNumber: 1000
+      rateControl: { type: fixed-rate, opts: { tps: 500 } }
+      workload: { module: workload/getSummary.js }
+
+    - label: C-query-1000tps
+      description: "GetSummary 2000 筆，以 1000 TPS 送出"
+      txNumber: 2000
+      rateControl: { type: fixed-rate, opts: { tps: 1000 } }
+      workload: { module: workload/getSummary.js }
+
+    - label: C-hotspot-claim-100tps
+      description: "RecordClaim 500 筆，以 100 TPS 寫入同一批 300 台種子車輛（觀察 MVCC 衝突）"
+      txNumber: 500
+      rateControl: { type: fixed-rate, opts: { tps: 100 } }
+      workload: { module: workload/recordClaim.js }

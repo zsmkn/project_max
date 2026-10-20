@@ -7,7 +7,8 @@
     "bind": "caliper bind --caliper-bind-sut fabric:2.5",
     "seed": "node setup/seedData.mjs",
     "config": "node generateNetworkConfig.mjs",
-    "benchmark": "caliper launch manager --caliper-workspace . --caliper-networkconfig networkConfig.yaml --caliper-benchconfig benchmarkConfig.yaml --caliper-flow-only-test"
+    "benchmark": "caliper launch manager --caliper-workspace . --caliper-networkconfig networkConfig.yaml --caliper-benchconfig benchmarkConfig.yaml --caliper-flow-only-test",
+    "benchmark:sweep": "caliper launch manager --caliper-workspace . --caliper-networkconfig networkConfig.yaml --caliper-benchconfig benchmarkSweep.yaml --caliper-flow-only-test --caliper-report-path reports/sweep.html"
   },
   "dependencies": {
     "@grpc/grpc-js": "^1.13.1",

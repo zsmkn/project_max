@@ -70,6 +70,20 @@ npx caliper launch manager \
 `report.html`、`setup/seedVehicles.json`、`setup/perfOwnerKey.local.json`、
 `networkConfig.yaml` 皆為機器相依或含測試用私鑰的產生物）。
 
+### 多種送出方式掃描（benchmarkSweep.yaml）
+
+```bash
+npm run benchmark:sweep    # 報告輸出至 reports/sweep.html，約 12 分鐘
+```
+
+`benchmarkConfig.yaml` 只用單一併發程度（fixed-load 8），量到的 TPS 受測試本身的併發數
+限制。`benchmarkSweep.yaml` 另外量測：A 組相同 500 筆在 1／2／5／10／20 秒內送完
+（fixed-rate）、B 組併發數 8～256（fixed-load）、C 組高速查詢與同一批車輛的併發寫入
+（MVCC 衝突）。結果與解讀見 docs/stage7-performance.md §2.4。
+
+注意：寫入吞吐量會隨帳本變大而下降，前後回合的數字不完全可比；C-hotspot 回合預期會
+有約四成交易因 MVCC 衝突失敗，屬正常現象。
+
 ## 回合涵蓋範圍
 
 | 回合 | 鏈碼函式 | 呼叫組織 | 說明 |

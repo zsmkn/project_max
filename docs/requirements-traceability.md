@@ -31,7 +31,7 @@
 | 需求 | 說明 | 實作／證據 | 測試 | 狀態 |
 | --- | --- | --- | --- | --- |
 | NFR1 | 抗量子（長期安全性） | PQC 範圍見 plan.md §2 #1、#2（雙層簽章＋邊界 Kyber TLS） | 依範圍說明佐證（BFR4、BFR5 已驗證的部分即 NFR1 的可執行範圍） | 📄 |
-| NFR2 | 效能（查詢延遲、TPS） | `gateway/` REST API；`chaincode/vehicle`（Caliper 直接量測交易層） | `tests/e2e/uc02BuyerPqcQuery.mjs` 斷言 GetSummary 延遲 < 1000ms（實測約 10ms）；`tests/perf/`（Hyperledger Caliper，8 回合、1650 筆交易，見 docs/stage7-performance.md §2） | ✅ 寫入 TPS 約 12～17（低於 §7 #7 的 50 TPS 參考目標，如實記錄）；查詢 TPS 269～404，延遲 < 50ms |
+| NFR2 | 效能（查詢延遲、TPS） | `gateway/` REST API；`chaincode/vehicle`（Caliper 直接量測交易層） | `tests/e2e/uc02BuyerPqcQuery.mjs` 斷言 GetSummary 延遲 < 1000ms（實測約 10ms）；`tests/perf/`（Hyperledger Caliper，8 回合、1650 筆交易，見 docs/stage7-performance.md §2） | ✅ 寫入 TPS：固定併發 8 時約 12～17；多種送出方式掃描後飽和約 15～23（§2.4，仍低於 §7 #7 的 50 TPS 參考目標，如實記錄）；查詢 TPS 1000 送出速率下仍未飽和（997.5），延遲約 10ms |
 | NFR3 | 容錯（節點斷線仍可寫入） | `network/` Raft／多 peer | `network/scripts/faultToleranceTest.sh`（stage 1，channel 設定交易初驗）；`network/scripts/faultToleranceTestFull.sh`（階段 7，真實 `RecordClaim` 交易，多重故障＋容錯邊界外預期失敗＋復原，見 docs/stage7-performance.md §3） | ✅ 6 項情境全數符合預期，含「超出容錯邊界應失敗」的邊界驗證 |
 | NFR4 | 不可竄改 | Fabric 帳本本身的機制（非鏈碼邏輯） | 帳本歷史可完整查驗：`TestGetVehicleHistory_FiltersByTimeRange_IIR2`、`tests/e2e` 各腳本的 GetVehicleHistory 斷言 | 📄 由 Fabric 帳本架構保證，非額外可測試的業務邏輯 |
 
