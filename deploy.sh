@@ -164,7 +164,18 @@ checkPrereqs() {
 # ---------------------------------------------------------------------------
 
 isChannelJoined() {
-  peerAsReg peer channel list 2>/dev/null | grep -qx "$CHANNEL_NAME"
+  # 先存下輸出再比對：本腳本開啟 pipefail，若直接接 `| grep -q`，grep 一找到就結束，
+  # peer 收到 SIGPIPE 使整條管線回傳失敗，「已加入」會被誤判成「尚未加入」。
+  # 重啟既有容器時 peer 需要數秒才能回應，查詢失敗時先重試幾次。
+  local attempt channels
+  for attempt in 1 2 3 4 5 6 7 8 9 10; do
+    if channels=$(peerAsReg peer channel list 2>/dev/null); then
+      grep -qx "$CHANNEL_NAME" <<<"$channels"
+      return
+    fi
+    sleep 3
+  done
+  return 1
 }
 
 isChaincodeCommitted() {

@@ -40,13 +40,25 @@ async function newSigner(orgConfig: OrgFabricConfig): Promise<Signer> {
 }
 
 // Fabric CA 產生的 signcerts／keystore 目錄底下只會有唯一一個檔案，檔名含雜湊、
-// 無法寫死，因此列出目錄取第一個檔案。
-async function soleFileIn(dirPath: string): Promise<string> {
-  const files = await fs.readdir(dirPath);
-  if (files.length === 0) {
-    throw new Error(`找不到憑證／私鑰檔案：${dirPath}`);
+// 無法寫死，因此列出目錄取第一個檔案；若直接傳入檔案路徑（如 CERT_PATH／KEY_PATH）則直接回傳。
+async function soleFileIn(targetPath: string): Promise<string> {
+  const stat = await fs.stat(targetPath);
+  if (stat.isFile()) {
+    return targetPath;
   }
-  return path.join(dirPath, files[0]);
+  const files = await fs.readdir(targetPath);
+  if (files.length === 0) {
+    throw new Error(`找不到憑證／私鑰檔案：${targetPath}`);
+  }
+  return path.join(targetPath, files[0]);
+}
+
+export class ForbiddenOrgError extends Error {
+  readonly statusCode = 403;
+  constructor(requestedOrg: OrgCode, gatewayOrgId: string) {
+    super(`本 Gateway（${gatewayOrgId}）不允許以 ${requestedOrg.toUpperCase()} 組織身分操作`);
+    this.name = 'ForbiddenOrgError';
+  }
 }
 
 export interface FabricConnection {
@@ -95,6 +107,9 @@ export class FabricConnectionPool {
   // getConnection 回傳（必要時先建立）org 身分的連線；同一組織的並行請求共用同一個
   // 建立中的 Promise，避免重複連線。
   async getConnection(org: OrgCode): Promise<FabricConnection> {
+    if (config.orgId !== 'ALL' && org !== config.orgId.toLowerCase()) {
+      throw new ForbiddenOrgError(org, config.orgId);
+    }
     const existing = this.connections.get(org);
     if (existing) {
       return existing;

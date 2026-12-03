@@ -9,22 +9,33 @@
 // 同源 API，瀏覽器不會因跨來源（CORS）擋下請求；另開靜態伺服器時才退回舊的預設位址。
 const GATEWAY_BASE_URL =
   window.localStorage.getItem('gatewayBaseUrl') ||
-  (window.location.protocol === 'https:' ? '' : 'https://localhost:8443');
+  (window.GATEWAY_ENDPOINTS && window.GATEWAY_ENDPOINTS.REG) ||
+  (window.location.protocol === 'https:' ? '' : 'https://localhost:8441');
+
+function orgBaseUrl(org) {
+  const override = window.localStorage.getItem('gatewayBaseUrl');
+  if (override) return override;
+  if (window.GATEWAY_ENDPOINTS && window.GATEWAY_ENDPOINTS[org]) {
+    return window.GATEWAY_ENDPOINTS[org];
+  }
+  return GATEWAY_BASE_URL;
+}
 
 // apiCall 統一處理 JSON 請求／錯誤訊息／耗時量測（NFR2 初驗：查詢延遲 < 1 秒，
 // 呼叫端可用回傳值的 elapsedMs 自行顯示）。錯誤訊息一律取自 Gateway 回傳的
 // { error } 欄位（Gateway 已確保不外洩內部路徑／金鑰，見 routes.ts）。
-async function apiCall(path, options = {}) {
+async function apiCall(path, options = {}, org = 'REG') {
+  const baseUrl = orgBaseUrl(org);
   const startedAt = performance.now();
   let response;
   try {
-    response = await fetch(`${GATEWAY_BASE_URL}${path}`, {
+    response = await fetch(`${baseUrl}${path}`, {
       ...options,
       headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
     });
   } catch (err) {
     throw new Error(
-      `無法連線到 Gateway（${GATEWAY_BASE_URL}）：${err.message}。` +
+      `無法連線到 Gateway（${baseUrl}）：${err.message}。` +
         '若是第一次使用，請先在瀏覽器分頁開啟該網址並接受自簽憑證警告，見 web/README.md。',
     );
   }
@@ -56,23 +67,23 @@ const api = {
     }
   },
   submitMaintenance: (vin, body) =>
-    apiCall(`/api/vehicles/${encodeURIComponent(vin)}/maintenance`, { method: 'POST', body: JSON.stringify(body) }),
+    apiCall(`/api/vehicles/${encodeURIComponent(vin)}/maintenance`, { method: 'POST', body: JSON.stringify(body) }, 'SVC'),
   // plan_dApp.md D2：查詢授權的內容定址轉交（QR 只放 ID，見 gateway/src/authorizationStore.ts）。
-  storeQueryAuthorization: (body) => apiCall('/api/query-authorizations', { method: 'POST', body: JSON.stringify(body) }),
-  fetchQueryAuthorization: (id) => apiCall(`/api/query-authorizations/${encodeURIComponent(id)}`),
+  storeQueryAuthorization: (body) => apiCall('/api/query-authorizations', { method: 'POST', body: JSON.stringify(body) }, 'REG'),
+  fetchQueryAuthorization: (id) => apiCall(`/api/query-authorizations/${encodeURIComponent(id)}`, {}, 'REG'),
   // plan_dApp.md D3：Server-Sent Events 端點網址，交給瀏覽器原生 EventSource。
-  vehicleEventsUrl: (vin) => `${GATEWAY_BASE_URL}/api/vehicles/${encodeURIComponent(vin)}/events`,
-  pqcKeyEventsUrl: (identity) => `${GATEWAY_BASE_URL}/api/pqc-keys/${encodeURIComponent(identity)}/events`,
-  getSummary: (vin) => apiCall(`/api/vehicles/${encodeURIComponent(vin)}/summary`),
-  getHistory: (vin, from = '', to = '') =>
-    apiCall(`/api/vehicles/${encodeURIComponent(vin)}/history?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`),
+  vehicleEventsUrl: (vin) => `${orgBaseUrl('REG')}/api/vehicles/${encodeURIComponent(vin)}/events`,
+  pqcKeyEventsUrl: (identity) => `${orgBaseUrl('REG')}/api/pqc-keys/${encodeURIComponent(identity)}/events`,
+  getSummary: (vin, org = 'REG') => apiCall(`/api/vehicles/${encodeURIComponent(vin)}/summary`, {}, org),
+  getHistory: (vin, from = '', to = '', org = 'REG') =>
+    apiCall(`/api/vehicles/${encodeURIComponent(vin)}/history?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`, {}, org),
   authorizeMaintenance: (vin, body) =>
     apiCall(`/api/vehicles/${encodeURIComponent(vin)}/maintenance/authorize`, {
       method: 'POST',
       body: JSON.stringify(body),
-    }),
+    }, 'REG'),
   submitInspection: (vin, body) =>
-    apiCall(`/api/vehicles/${encodeURIComponent(vin)}/inspections`, { method: 'POST', body: JSON.stringify(body) }),
+    apiCall(`/api/vehicles/${encodeURIComponent(vin)}/inspections`, { method: 'POST', body: JSON.stringify(body) }, 'APP'),
   createQueryAuthorization: (vin, body) =>
     apiCall(`/api/vehicles/${encodeURIComponent(vin)}/query-authorization`, {
       method: 'POST',

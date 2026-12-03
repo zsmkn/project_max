@@ -18,6 +18,7 @@ import * as dappD0 from './dappD0KeyRules.mjs';
 import * as dappD1 from './dappD1SelfCustody.mjs';
 import * as dappD2 from './dappD2BrowserVerify.mjs';
 import * as dappD3 from './dappD3LiveEvents.mjs';
+import * as orgIsolation from './orgIsolation.test.mjs';
 
 const scenarios = [
   { name: 'UC-01 鑑定師複檢與動態扣分', run: uc01.run },
@@ -29,6 +30,7 @@ const scenarios = [
   { name: 'D1 自持金鑰錢包（瀏覽器簽章、備份匯入）', run: dappD1.run },
   { name: 'D2 買家瀏覽器端驗證 QR 授權', run: dappD2.run },
   { name: 'D3 鏈上事件即時推播（UC-01 扣分通知）', run: dappD3.run },
+  { name: '五組織 Gateway 權限隔離與 PQC TLS 驗證', run: orgIsolation.run },
 ];
 
 async function main() {

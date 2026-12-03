@@ -20,15 +20,15 @@ class GatewayError(RuntimeError):
     """Gateway 回傳非 2xx 狀態碼時拋出；訊息取自 Gateway 的錯誤回應內容。"""
 
 
-def base_url() -> str:
-    return os.environ.get("GATEWAY_INTERNAL_URL", DEFAULT_BASE_URL)
+def base_url(default: str = DEFAULT_BASE_URL) -> str:
+    return os.environ.get("GATEWAY_INTERNAL_URL", default)
 
 
-def post_json(path: str, body: dict, timeout: float = 10.0) -> dict:
+def post_json(path: str, body: dict, timeout: float = 10.0, default_base_url: str = DEFAULT_BASE_URL) -> dict:
     """對 Gateway 送出 POST 請求並回傳解析後的 JSON；非 2xx 狀態碼一律轉為 GatewayError，
     讓呼叫端（app.py 的 route handler）不需要重複處理 HTTP 細節。
     """
-    url = base_url() + path
+    url = base_url(default_base_url) + path
     response = requests.post(url, json=body, timeout=timeout)
     if not response.ok:
         try:

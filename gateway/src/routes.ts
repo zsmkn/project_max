@@ -1,6 +1,6 @@
-import express, { type Express, type Request, type Response } from 'express';
+import express, { type Express, type NextFunction, type Request, type Response } from 'express';
 
-import type { FabricConnection, FabricConnectionPool } from './fabricClient.js';
+import { type FabricConnection, type FabricConnectionPool, ForbiddenOrgError } from './fabricClient.js';
 import {
   maintenanceAuthorizationMessage,
   pqcKeyRegistrationMessage,
@@ -8,7 +8,7 @@ import {
   queryAuthorizationMessage,
 } from './authorizationMessages.js';
 import type { QueryAuthorizationStore } from './authorizationStore.js';
-import { config } from './config.js';
+import { type OrgCode, config } from './config.js';
 import { userFacingErrorMessage } from './gatewayErrors.js';
 import { type ChaincodeEventHub, type HubMessage, pqcKeyChannel, vehicleChannel } from './events.js';
 import * as pqcWallet from './pqcWallet.js';
@@ -24,9 +24,27 @@ import * as pqcWallet from './pqcWallet.js';
 function asyncHandler(fn: (req: Request, res: Response) => Promise<void>) {
   return (req: Request, res: Response) => {
     fn(req, res).catch((err: unknown) => {
+      if (err instanceof ForbiddenOrgError) {
+        res.status(403).json({ error: err.message });
+        return;
+      }
       // 取出鏈碼設計給使用者看的中文拒絕原因（見 gatewayErrors.ts），不外洩內部細節。
       res.status(502).json({ error: userFacingErrorMessage(err) });
     });
+  };
+}
+
+// 端點級組織權限隔離中介層：當 Gateway 以單組織模式（ORG_ID !== 'ALL'）啟動時，
+// 非所屬組織的寫入端點直接回傳 403 Forbidden，絕不嘗試載入他組織憑證。
+function requireOrg(...allowedOrgs: OrgCode[]) {
+  return (_req: Request, res: Response, next: NextFunction) => {
+    if (config.orgId !== 'ALL' && !allowedOrgs.includes(config.orgId.toLowerCase() as OrgCode)) {
+      res.status(403).json({
+        error: `本 Gateway（${config.orgId}）不允許執行此操作，請改由 ${allowedOrgs.map((o) => o.toUpperCase()).join('／')} 組織 Gateway 呼叫`,
+      });
+      return;
+    }
+    next();
   };
 }
 
@@ -88,9 +106,22 @@ export function createApp({ pool, hub, authorizationStore }: AppDeps, options: A
   const app = express();
   app.use(express.json());
 
-  // plan_dApp.md D0／plan-aws.md §4 #2：網頁改由 Gateway 同源提供，瀏覽器呼叫 API 不再跨來源，
-  // 不需要 CORS 標頭，也只需接受一次 Gateway 自簽憑證。
-  if (!options.isInternal) {
+  // 五組織獨立 Gateway 模式下，前端由 gw-reg（8441）提供並跨埠呼叫 8441–8445，
+  // 因此加上 CORS 中介層並正確回應 OPTIONS 預檢請求。
+  app.use((req, res, next) => {
+    const origin = req.headers.origin;
+    res.setHeader('Access-Control-Allow-Origin', origin || '*');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+    if (req.method === 'OPTIONS') {
+      res.status(204).end();
+      return;
+    }
+    next();
+  });
+
+  // 由 gw-reg（8441）或 ALL 模式提供 web/ 靜態網頁，省去額外起前端伺服器。
+  if (!options.isInternal && (config.orgId === 'ALL' || config.orgId === 'REG')) {
     app.use(express.static(config.server.webDir));
   }
 
@@ -100,6 +131,7 @@ export function createApp({ pool, hub, authorizationStore }: AppDeps, options: A
   // 上鏈成功後才寫入錢包，避免錢包與鏈上公鑰不一致。
   app.post(
     '/api/pqc-keys/:identity',
+    requireOrg('reg'),
     asyncHandler(async (req, res) => {
       const { identity } = req.params;
       const conn = await pool.getConnection(config.fabric.defaultQueryOrg);
@@ -120,6 +152,7 @@ export function createApp({ pool, hub, authorizationStore }: AppDeps, options: A
   // proofSignatureHex：第一次登記為新私鑰的持有證明；換鑰為舊私鑰對換鑰訊息的簽章。
   app.post(
     '/api/pqc-keys/:identity/register',
+    requireOrg('reg'),
     asyncHandler(async (req, res) => {
       const { publicKeyHex, proofSignatureHex } = req.body as { publicKeyHex?: string; proofSignatureHex?: string };
       if (!publicKeyHex || !proofSignatureHex) {
@@ -160,6 +193,7 @@ export function createApp({ pool, hub, authorizationStore }: AppDeps, options: A
   if (options.isInternal) {
     app.post(
       '/api/pqc-keys/:identity/force-rebind',
+      requireOrg('reg'),
       asyncHandler(async (req, res) => {
         const { publicKeyHex, proofSignatureHex, reason } = req.body as {
           publicKeyHex?: string;
@@ -226,6 +260,7 @@ export function createApp({ pool, hub, authorizationStore }: AppDeps, options: A
   // body: { vin, engineSerial, transmissionSerial, manufactureYear, msrpAmount, ownerHash }
   app.post(
     '/api/vehicles',
+    requireOrg('oem'),
     asyncHandler(async (req, res) => {
       const b = req.body as Record<string, unknown>;
       const missing = ['vin', 'engineSerial', 'transmissionSerial', 'manufactureYear', 'msrpAmount', 'ownerHash'].filter(
@@ -300,6 +335,7 @@ export function createApp({ pool, hub, authorizationStore }: AppDeps, options: A
   // body: { serviceType, mileage, description, ownerSignatureHex }
   app.post(
     '/api/vehicles/:vin/maintenance',
+    requireOrg('svc'),
     asyncHandler(async (req, res) => {
       const { serviceType, mileage, description, ownerSignatureHex } = req.body as {
         serviceType?: string;
@@ -328,6 +364,7 @@ export function createApp({ pool, hub, authorizationStore }: AppDeps, options: A
   // body: { claimId, incidentType, incidentAmount, incidentPart }
   app.post(
     '/api/vehicles/:vin/claims',
+    requireOrg('ins'),
     asyncHandler(async (req, res) => {
       const { claimId, incidentType, incidentAmount, incidentPart } = req.body as {
         claimId?: string;
@@ -359,6 +396,7 @@ export function createApp({ pool, hub, authorizationStore }: AppDeps, options: A
   // body: { mileage, findings }
   app.post(
     '/api/vehicles/:vin/inspections',
+    requireOrg('app'),
     asyncHandler(async (req, res) => {
       const { mileage, findings } = req.body as { mileage?: number; findings?: string };
       if (typeof mileage !== 'number' || !findings) {
@@ -375,6 +413,7 @@ export function createApp({ pool, hub, authorizationStore }: AppDeps, options: A
   // body: { newOwnerHash }
   app.post(
     '/api/vehicles/:vin/transfer',
+    requireOrg('reg'),
     asyncHandler(async (req, res) => {
       const { newOwnerHash } = req.body as { newOwnerHash?: string };
       if (!newOwnerHash) {
@@ -391,6 +430,7 @@ export function createApp({ pool, hub, authorizationStore }: AppDeps, options: A
   // body: { reason }
   app.post(
     '/api/vehicles/:vin/scrap',
+    requireOrg('reg'),
     asyncHandler(async (req, res) => {
       const { reason } = req.body as { reason?: string };
       if (!reason) {

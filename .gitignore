@@ -80,3 +80,4 @@ venv/
 # === plan or archive ===
 archive/
 CLAUDE.md
+plan*.md

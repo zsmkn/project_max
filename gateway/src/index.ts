@@ -17,31 +17,42 @@ async function main(): Promise<void> {
 
   const deps = { pool, hub, authorizationStore: new QueryAuthorizationStore() };
   const server = createHttpsServer(createApp(deps, { isInternal: false }));
-  // 階段 6：EIR1／EIR2 模擬服務（mocks/）用的內部埠，見 server.ts 的說明；另外提供僅限
-  // 監理站使用的強制重綁端點（plan_dApp.md §2）。
-  const internalServer = createInternalHttpServer(createApp(deps, { isInternal: true }));
+  // 階段 6：EIR1／EIR2 模擬服務（mocks/）用的內部埠，單組織模式下僅 REG（8081）與 INS（8084）開啟。
+  const internalServer =
+    config.server.internalHttpPort > 0
+      ? createInternalHttpServer(createApp(deps, { isInternal: true }))
+      : null;
 
   server.listen(config.server.httpsPort, () => {
-    console.log(`Gateway 監聽 https://localhost:${config.server.httpsPort}（Kyber TLS：X25519MLKEM768）`);
-  });
-  internalServer.listen(config.server.internalHttpPort, '127.0.0.1', () => {
     console.log(
-      `Gateway 內部服務埠（EIR1／EIR2 模擬服務用，僅限 loopback，無 Kyber TLS 限制）：` +
-        `http://127.0.0.1:${config.server.internalHttpPort}`,
+      `Gateway [${config.orgId}] 監聽 https://0.0.0.0:${config.server.httpsPort}（Kyber TLS：X25519MLKEM768）`,
     );
   });
+  if (internalServer) {
+    internalServer.listen(config.server.internalHttpPort, config.server.internalHttpHost, () => {
+      console.log(
+        `Gateway [${config.orgId}] 內部服務埠（EIR 模擬服務用，無 Kyber TLS 限制）：` +
+          `http://${config.server.internalHttpHost}:${config.server.internalHttpPort}`,
+      );
+    });
+  }
 
   const shutdown = () => {
     console.log('關閉中...');
     hub.stop();
     // SSE 長連線不會自行結束，需主動關閉，否則 server.close 會一直等待。
     server.closeAllConnections();
-    internalServer.closeAllConnections();
+    internalServer?.closeAllConnections();
     server.close(() => {
-      internalServer.close(() => {
+      if (internalServer) {
+        internalServer.close(() => {
+          pool.closeAll();
+          process.exit(0);
+        });
+      } else {
         pool.closeAll();
         process.exit(0);
-      });
+      }
     });
   };
   process.on('SIGINT', shutdown);

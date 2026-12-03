@@ -10,8 +10,30 @@ import https from 'node:https';
 const KYBER_GROUP = 'X25519MLKEM768';
 
 export const GATEWAY_HOST = process.env.GATEWAY_HOST ?? 'localhost';
-export const GATEWAY_PORT = Number(process.env.GATEWAY_HTTPS_PORT ?? 8443);
-export const GATEWAY_INTERNAL_PORT = Number(process.env.GATEWAY_INTERNAL_HTTP_PORT ?? 8080);
+export const ORG_PORTS = {
+  REG: Number(process.env.GATEWAY_REG_PORT ?? 8441),
+  OEM: Number(process.env.GATEWAY_OEM_PORT ?? 8442),
+  SVC: Number(process.env.GATEWAY_SVC_PORT ?? 8443),
+  INS: Number(process.env.GATEWAY_INS_PORT ?? 8444),
+  APP: Number(process.env.GATEWAY_APP_PORT ?? 8445),
+};
+export const GATEWAY_PORT = Number(process.env.GATEWAY_HTTPS_PORT ?? ORG_PORTS.REG);
+export const GATEWAY_INTERNAL_PORT = Number(process.env.GATEWAY_INTERNAL_HTTP_PORT ?? 8081);
+
+// 依 API 路徑與 HTTP 方法自動對應五組織獨立 Gateway 埠（未指定 options.port 時）。
+export function resolvePortForRequest(method, urlPath) {
+  if (process.env.GATEWAY_HTTPS_PORT) {
+    return GATEWAY_PORT;
+  }
+  const m = String(method).toUpperCase();
+  if (m === 'POST') {
+    if (urlPath === '/api/vehicles') return ORG_PORTS.OEM;
+    if (/^\/api\/vehicles\/[^/]+\/maintenance$/.test(urlPath)) return ORG_PORTS.SVC;
+    if (/^\/api\/vehicles\/[^/]+\/claims$/.test(urlPath)) return ORG_PORTS.INS;
+    if (/^\/api\/vehicles\/[^/]+\/inspections$/.test(urlPath)) return ORG_PORTS.APP;
+  }
+  return ORG_PORTS.REG;
+}
 
 // request 送出一次 HTTPS 請求，回傳 { statusCode, body }；body 為解析後的 JSON
 // （回應內容為空時為 undefined）。TLS 握手失敗會讓回傳的 Promise reject，呼叫端
@@ -22,7 +44,7 @@ export function request(method, urlPath, body, options = {}) {
     const req = https.request(
       {
         hostname: options.host ?? GATEWAY_HOST,
-        port: options.port ?? GATEWAY_PORT,
+        port: options.port ?? resolvePortForRequest(method, urlPath),
         path: urlPath,
         method,
         // 本機開發用自簽憑證，非 CA 簽發，僅供測試環境使用。

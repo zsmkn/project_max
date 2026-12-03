@@ -25,19 +25,20 @@ from mocks.monitoring_station.mapping import (
 )
 
 DEFAULT_PORT = 9001
+DEFAULT_GATEWAY_URL = "http://127.0.0.1:8081"
 
 
 def handle_scrap_notice(notice: dict) -> dict:
     vin = notice.get("vin")
     payload = scrap_notice_to_gateway_payload(notice)
-    post_json(f"/api/vehicles/{vin}/scrap", payload)
+    post_json(f"/api/vehicles/{vin}/scrap", payload, default_base_url=DEFAULT_GATEWAY_URL)
     return {"vin": vin, "status": "已通知 Gateway 辦理報廢註銷"}
 
 
 def handle_transfer_notice(notice: dict) -> dict:
     vin = notice.get("vin")
     payload = transfer_notice_to_gateway_payload(notice)
-    post_json(f"/api/vehicles/{vin}/transfer", payload)
+    post_json(f"/api/vehicles/{vin}/transfer", payload, default_base_url=DEFAULT_GATEWAY_URL)
     return {"vin": vin, "status": "已通知 Gateway 辦理過戶登記"}
 
 

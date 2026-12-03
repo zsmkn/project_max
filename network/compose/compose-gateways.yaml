@@ -1,0 +1,146 @@
+# 五組織獨立 Gateway 容器組態（搭配 19 個 Fabric 容器，共 24 個容器）。
+# 每個容器僅以唯讀（:ro）掛載自己組織的 MSP 憑證與私鑰，並透過 ORG_ID 隔離寫入端點。
+#
+# 啟動前提：
+#   1. Fabric 網路已啟動（vehiclenet Docker 網路已存在）
+#   2. gateway/certs/gateway-cert.pem 與 gateway-key.pem 已簽發
+
+networks:
+  vehiclenet:
+    name: vehiclenet
+    external: true
+
+services:
+  gw-reg:
+    container_name: gw-reg
+    build:
+      context: ../..
+      dockerfile: gateway/Dockerfile
+    image: vehiclenet-gateway:local
+    restart: unless-stopped
+    environment:
+      - ORG_ID=REG
+      - HTTPS_PORT=8441
+      - INTERNAL_HTTP_PORT=8081
+      - GATEWAY_INTERNAL_HTTP_HOST=0.0.0.0
+      - PEER_ENDPOINT=peer0.reg.vehiclenet.tw:7051
+      - PEER_HOST_ALIAS=peer0.reg.vehiclenet.tw
+      - MSP_ID=REGMSP
+      - TLS_CERT_PATH=/certs/tlsca/tlsca.reg.vehiclenet.tw-cert.pem
+      - CERT_PATH=/certs/users/User1@reg.vehiclenet.tw/msp/signcerts
+      - KEY_PATH=/certs/users/User1@reg.vehiclenet.tw/msp/keystore
+      - GATEWAY_TLS_CERT_PATH=/tls/gateway-cert.pem
+      - GATEWAY_TLS_KEY_PATH=/tls/gateway-key.pem
+      - GATEWAY_WEB_DIR=/app/web
+      - PQC_WALLET_DIR=/tmp/wallet
+    volumes:
+      - ../organizations/peerOrganizations/reg.vehiclenet.tw:/certs:ro
+      - ../../gateway/certs:/tls:ro
+      - ../../web:/app/web:ro
+    ports:
+      - "8441:8441"
+      - "127.0.0.1:8081:8081"
+    networks:
+      - vehiclenet
+
+  gw-oem:
+    container_name: gw-oem
+    image: vehiclenet-gateway:local
+    restart: unless-stopped
+    environment:
+      - ORG_ID=OEM
+      - HTTPS_PORT=8442
+      - INTERNAL_HTTP_PORT=0
+      - PEER_ENDPOINT=peer0.oem.vehiclenet.tw:8051
+      - PEER_HOST_ALIAS=peer0.oem.vehiclenet.tw
+      - MSP_ID=OEMMSP
+      - TLS_CERT_PATH=/certs/tlsca/tlsca.oem.vehiclenet.tw-cert.pem
+      - CERT_PATH=/certs/users/User1@oem.vehiclenet.tw/msp/signcerts
+      - KEY_PATH=/certs/users/User1@oem.vehiclenet.tw/msp/keystore
+      - GATEWAY_TLS_CERT_PATH=/tls/gateway-cert.pem
+      - GATEWAY_TLS_KEY_PATH=/tls/gateway-key.pem
+      - PQC_WALLET_DIR=/tmp/wallet
+    volumes:
+      - ../organizations/peerOrganizations/oem.vehiclenet.tw:/certs:ro
+      - ../../gateway/certs:/tls:ro
+    ports:
+      - "8442:8442"
+    networks:
+      - vehiclenet
+
+  gw-svc:
+    container_name: gw-svc
+    image: vehiclenet-gateway:local
+    restart: unless-stopped
+    environment:
+      - ORG_ID=SVC
+      - HTTPS_PORT=8443
+      - INTERNAL_HTTP_PORT=0
+      - PEER_ENDPOINT=peer0.svc.vehiclenet.tw:9051
+      - PEER_HOST_ALIAS=peer0.svc.vehiclenet.tw
+      - MSP_ID=SVCMSP
+      - TLS_CERT_PATH=/certs/tlsca/tlsca.svc.vehiclenet.tw-cert.pem
+      - CERT_PATH=/certs/users/User1@svc.vehiclenet.tw/msp/signcerts
+      - KEY_PATH=/certs/users/User1@svc.vehiclenet.tw/msp/keystore
+      - GATEWAY_TLS_CERT_PATH=/tls/gateway-cert.pem
+      - GATEWAY_TLS_KEY_PATH=/tls/gateway-key.pem
+      - PQC_WALLET_DIR=/tmp/wallet
+    volumes:
+      - ../organizations/peerOrganizations/svc.vehiclenet.tw:/certs:ro
+      - ../../gateway/certs:/tls:ro
+    ports:
+      - "8443:8443"
+    networks:
+      - vehiclenet
+
+  gw-ins:
+    container_name: gw-ins
+    image: vehiclenet-gateway:local
+    restart: unless-stopped
+    environment:
+      - ORG_ID=INS
+      - HTTPS_PORT=8444
+      - INTERNAL_HTTP_PORT=8084
+      - GATEWAY_INTERNAL_HTTP_HOST=0.0.0.0
+      - PEER_ENDPOINT=peer0.ins.vehiclenet.tw:10051
+      - PEER_HOST_ALIAS=peer0.ins.vehiclenet.tw
+      - MSP_ID=INSMSP
+      - TLS_CERT_PATH=/certs/tlsca/tlsca.ins.vehiclenet.tw-cert.pem
+      - CERT_PATH=/certs/users/User1@ins.vehiclenet.tw/msp/signcerts
+      - KEY_PATH=/certs/users/User1@ins.vehiclenet.tw/msp/keystore
+      - GATEWAY_TLS_CERT_PATH=/tls/gateway-cert.pem
+      - GATEWAY_TLS_KEY_PATH=/tls/gateway-key.pem
+      - PQC_WALLET_DIR=/tmp/wallet
+    volumes:
+      - ../organizations/peerOrganizations/ins.vehiclenet.tw:/certs:ro
+      - ../../gateway/certs:/tls:ro
+    ports:
+      - "8444:8444"
+      - "127.0.0.1:8084:8084"
+    networks:
+      - vehiclenet
+
+  gw-app:
+    container_name: gw-app
+    image: vehiclenet-gateway:local
+    restart: unless-stopped
+    environment:
+      - ORG_ID=APP
+      - HTTPS_PORT=8445
+      - INTERNAL_HTTP_PORT=0
+      - PEER_ENDPOINT=peer0.app.vehiclenet.tw:11051
+      - PEER_HOST_ALIAS=peer0.app.vehiclenet.tw
+      - MSP_ID=APPMSP
+      - TLS_CERT_PATH=/certs/tlsca/tlsca.app.vehiclenet.tw-cert.pem
+      - CERT_PATH=/certs/users/User1@app.vehiclenet.tw/msp/signcerts
+      - KEY_PATH=/certs/users/User1@app.vehiclenet.tw/msp/keystore
+      - GATEWAY_TLS_CERT_PATH=/tls/gateway-cert.pem
+      - GATEWAY_TLS_KEY_PATH=/tls/gateway-key.pem
+      - PQC_WALLET_DIR=/tmp/wallet
+    volumes:
+      - ../organizations/peerOrganizations/app.vehiclenet.tw:/certs:ro
+      - ../../gateway/certs:/tls:ro
+    ports:
+      - "8445:8445"
+    networks:
+      - vehiclenet

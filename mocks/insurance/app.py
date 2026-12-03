@@ -22,12 +22,13 @@ from mocks.common.gateway_client import post_json
 from mocks.insurance.mapping import claim_settlement_to_gateway_payload
 
 DEFAULT_PORT = 9002
+DEFAULT_GATEWAY_URL = "http://127.0.0.1:8084"
 
 
 def handle_claim_settlement(settlement: dict) -> dict:
     vin = settlement.get("vin")
     payload = claim_settlement_to_gateway_payload(settlement)
-    post_json(f"/api/vehicles/{vin}/claims", payload)
+    post_json(f"/api/vehicles/{vin}/claims", payload, default_base_url=DEFAULT_GATEWAY_URL)
     return {"vin": vin, "claimId": payload["claimId"], "status": "已通知 Gateway 存證理賠事件"}
 
 
