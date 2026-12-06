@@ -4,7 +4,7 @@
 不需要先懂區塊鏈或密碼學，建議由上往下讀；遇到不懂的詞可以直接跳到 [§8 名詞速查表](#8-名詞速查表)。
 
 想看完整設計細節請讀 `archive/畢業專題報告_基於區塊鏈技術的汽車履歷系統.docx`，
-想看操作指令請讀 [quick_start.md](quick_start.md)、[src/SETUP.md](src/SETUP.md)。
+想看操作指令請讀 [quick_start.md](quick_start.md)、[SETUP.md](SETUP.md)。
 
 ---
 

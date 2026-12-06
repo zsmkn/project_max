@@ -1,7 +1,7 @@
 # 搭建與測試指令彙總
 
 給組員在自己機器上從零搭建本專案、依序啟動各模組、執行所有測試用的參考。
-環境已經裝好、只想把系統跑起來的話，看 [quick_start.md](../quick_start.md) 就夠了。
+環境已經裝好、只想把系統跑起來的話，看 [quick_start.md](quick_start.md) 就夠了。
 只彙整「指令」；設計理由、除錯過程與已知限制請見對應連結，不在此重複：
 根目錄 [CLAUDE.md](../CLAUDE.md)（工作方式、編程風格、環境注意事項）、
 [plan.md](../plan.md)（需求理解、階段規劃、已定案決策）、
@@ -18,7 +18,7 @@
 版本務必照抄，差一個版號就可能撞上 `docs/stage0-validation.md` 記錄過的相容性問題。
 
 > **一鍵安裝**：裝好 WSL2 Ubuntu 22.04（§0.1 第一步）後，在 repo 根目錄執行
-> `./setup-env.sh`（含 Go），即可自動完成 §0.2–§0.5 與 mocks 的
+> `./quick_deploy/setup-env.sh`（含 Go），即可自動完成 §0.2–§0.5 與 mocks 的
 > Python 套件，已裝好的元件會略過。§0.7 的 `.wslconfig` 屬 Windows 端設定，仍需手動處理。
 > 以下為腳本所做事情的手動版本。
 
@@ -391,8 +391,8 @@ npm run benchmark
 
 ## 9. 完整啟動順序（從零開始，單一終端機示範）
 
-§0 環境裝好後，可直接用 repo 根目錄的 `./deploy.sh up --e2e` 一鍵完成本節所有步驟
-（`./deploy.sh status`／`stop`／`down` 管理；用法見腳本開頭註解）。以下為等效的手動指令：
+§0 環境裝好後，可直接用 `./quick_deploy/deploy.sh up --e2e` 一鍵完成本節所有步驟
+（`./quick_deploy/deploy.sh status`／`stop`／`down` 管理；用法見腳本開頭註解）。以下為等效的手動指令：
 
 ```bash
 cd network && ./network.sh up && ./network.sh createChannel && bash scripts/deployCC.sh && cd ..
@@ -426,7 +426,7 @@ cd network && ./network.sh down   # 關閉並清除所有容器、volume、憑�
 | `sudo` 指令卡住不動 | 非互動 shell 等密碼輸入 | §0.1，設定 `NOPASSWD` |
 | chaincode install 失敗，`write unix @->/run/docker.sock: broken pipe` | Docker Engine 版本太新（26+），legacy build API 不相容 | §0.3，降級並 `apt-mark hold` 在 25.0.5 |
 | chaincode 在 ccenv 容器內建置失敗，Go 版本錯誤 | CIRCL 版本 > v1.6.3 要求 Go 1.25+，但 ccenv 只有 Go 1.22.4 | `go.mod` 鎖定 `circl v1.6.3` 與 `go 1.22.0`，勿任意升級 CIRCL |
-| 部署鏈碼時 `failed to normalize chaincode path: ... exec: "go": executable file not found` | 本機沒有 Go（或剛裝好但目前終端機的 PATH 還沒有 `/usr/local/go/bin`） | 執行 `./setup-env.sh` 安裝 Go，或 `export PATH=$PATH:/usr/local/go/bin` 後重跑 `./deploy.sh up` |
+| 部署鏈碼時 `failed to normalize chaincode path: ... exec: "go": executable file not found` | 本機沒有 Go（或剛裝好但目前終端機的 PATH 還沒有 `/usr/local/go/bin`） | 執行 `./quick_deploy/setup-env.sh` 安裝 Go，或 `export PATH=$PATH:/usr/local/go/bin` 後重跑 `./quick_deploy/deploy.sh up` |
 | peer 安裝鏈碼時自動拉了非 2.5.9 的 ccenv／baseos | `core.yaml` 預設 `$(TWO_DIGIT_VERSION)` 會解析成浮動標籤 `fabric-ccenv:2.5` | `network/peercfg/core.yaml` 已鎖定 `fabric-ccenv:2.5.9`／`fabric-baseos:2.5.9`，勿改回 |
 | Docker 映像檔行為與預期不符 | 用了 `latest` 標籤，實際解析到 Fabric 3.x | 一律用明確版本號 `2.5.9`／`1.5.9` |
 | 長時間沒操作，容器全部消失（`docker ps` 變空） | WSL2 閒置逾時關閉整個發行版（`vmIdleTimeout=-1` 不保證生效） | §0.7；需要 Docker 存活的多步驟操作，盡量放進同一段 shell 連續執行完，減少閒置空檔 |
@@ -441,10 +441,6 @@ cd network && ./network.sh down   # 關閉並清除所有容器、volume、憑�
 
 | 想了解什麼 | 看哪裡 |
 | --- | --- |
-| 環境已備妥時的最短啟動路徑 | [quick_start.md](../quick_start.md) |
-| 成果發表的建議展示順序與時間分配 | [docs/stage7-performance.md](../docs/stage7-performance.md) §5 |
-| 整體需求、架構決策、各階段驗收標準 | [plan.md](../plan.md) |
-| 工作慣例、編程風格、環境注意事項 | [CLAUDE.md](../CLAUDE.md) |
-| 各階段實際做了什麼、遇到什麼問題、怎麼解的 | `docs/stage0-validation.md` ～ `docs/stage7-performance.md` |
-| 需求編號（FFR/BFR/NFR/EIR/IIR）對應到哪些程式與測試 | [docs/requirements-traceability.md](../docs/requirements-traceability.md) |
+| 環境已備妥時的最短啟動路徑 | [quick_start.md](quick_start.md) |
+| 核心技術、架構白話說明與名詞速查 | [describe.md](describe.md) |
 | 各子系統的詳細設計與已知限制 | `network/README.md`、`gateway/README.md`、`mocks/README.md`、`web/README.md`、`tests/e2e/README.md`、`tests/perf/README.md` |

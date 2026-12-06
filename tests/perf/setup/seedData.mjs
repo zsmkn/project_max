@@ -14,8 +14,10 @@
 //
 // 用法：node setup/seedData.mjs [seedPoolSize]
 // 前提：network/ 已啟動並部署 chaincode、gateway/ 已啟動（npm run dev，內部埠 8080）。
-import { readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import http from 'node:http';
+import https from 'node:https';
+import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -26,6 +28,38 @@ const GATEWAY_WALLET_DIR = process.env.PQC_WALLET_DIR ?? path.resolve(__dirname,
 
 const OWNER_IDENTITY = 'PERF-OWNER';
 const SEED_POOL_SIZE = Number(process.argv[2] ?? process.env.SEED_POOL_SIZE ?? 300);
+
+function requestOem(urlPath, body) {
+  const payload = Buffer.from(JSON.stringify(body));
+  return new Promise((resolve, reject) => {
+    const req = https.request(
+      {
+        hostname: GATEWAY_HOST,
+        port: Number(process.env.SEED_VEHICLE_HTTPS),
+        path: urlPath,
+        method: 'POST',
+        rejectUnauthorized: false,
+        ecdhCurve: 'X25519MLKEM768',
+        headers: { 'Content-Type': 'application/json', 'Content-Length': payload.length },
+      },
+      (res) => {
+        const chunks = [];
+        res.on('data', (d) => chunks.push(d));
+        res.on('end', () => {
+          const text = Buffer.concat(chunks).toString('utf8');
+          if (res.statusCode && res.statusCode >= 400) {
+            reject(new Error(`POST ${urlPath} -> ${res.statusCode}: ${text}`));
+          } else {
+            resolve(text ? JSON.parse(text) : undefined);
+          }
+        });
+      },
+    );
+    req.on('error', reject);
+    req.write(payload);
+    req.end();
+  });
+}
 
 function request(method, urlPath, body) {
   const payload = body === undefined ? undefined : Buffer.from(JSON.stringify(body));
@@ -56,6 +90,10 @@ async function main() {
   console.log(`=== 登記測試車主 PQC 身分 ${OWNER_IDENTITY} ===`);
   await request('POST', `/api/pqc-keys/${OWNER_IDENTITY}`);
 
+  if (process.env.SEED_WALLET_CONTAINER) {
+    await mkdir(GATEWAY_WALLET_DIR, { recursive: true });
+    execFileSync('docker', ['cp', `${process.env.SEED_WALLET_CONTAINER}:/tmp/wallet/.`, GATEWAY_WALLET_DIR]);
+  }
   const keyFileName = Buffer.from(OWNER_IDENTITY, 'utf8').toString('hex') + '.json';
   const keyFilePath = path.join(GATEWAY_WALLET_DIR, keyFileName);
   const storedKey = JSON.parse(await readFile(keyFilePath, 'utf8'));
@@ -72,7 +110,7 @@ async function main() {
   const vins = [];
   for (let i = 0; i < SEED_POOL_SIZE; i++) {
     const vin = `PERF-SEED-${runId}-${i}`;
-    await request('POST', '/api/vehicles', {
+    await (process.env.SEED_VEHICLE_HTTPS ? (u, b) => requestOem(u, b) : (u, b) => request('POST', u, b))('/api/vehicles', {
       vin,
       engineSerial: `PERF-ENG-${runId}-${i}`,
       transmissionSerial: `PERF-TRANS-${runId}-${i}`,

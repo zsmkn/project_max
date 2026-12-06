@@ -14,8 +14,8 @@
 ## 快速開始
 
 ```bash
-./setup-env.sh         # 新機器先執行一次：安裝 Docker 25.0.5、Fabric 2.5.9、Node.js 22 等（WSL2 Ubuntu 22.04 內）
-./deploy.sh up --e2e   # 一鍵部署網路、鏈碼、Gateway、模擬服務並跑端到端測試（./deploy.sh down 清除）
+./quick_deploy/setup-env.sh         # 新機器先執行一次：安裝 Docker 25.0.5、Fabric 2.5.9、Node.js 22 等（WSL2 Ubuntu 22.04 內）
+./quick_deploy/deploy.sh up --e2e   # 一鍵部署網路、鏈碼、Gateway、模擬服務並跑端到端測試（./quick_deploy/deploy.sh down 清除）
 ```
 
 或手動逐步執行：
@@ -30,13 +30,13 @@ make e2e                                          # 四個使用案例情境全�
 
 | 文件 | 適合什麼時候看 |
 | --- | --- |
-| [describe.md](describe.md) | 看不懂專有名詞時：白話說明各項核心技術、系統架構與名詞速查表 |
-| [quick_start.md](quick_start.md) | 環境已備妥，想在 10 分鐘內把整套系統跑起來 |
-| [src/SETUP.md](src/SETUP.md) | 新機器從零安裝、各模組的完整指令、lint 與效能測試、環境陷阱速查表 |
+| [docs/describe.md](docs/describe.md) | 看不懂專有名詞時：白話說明各項核心技術、系統架構與名詞速查表 |
+| [docs/quick_start.md](docs/quick_start.md) | 環境已備妥，想在 10 分鐘內把整套系統跑起來 |
+| [docs/SETUP.md](docs/SETUP.md) | 新機器從零安裝、各模組的完整指令、lint 與效能測試、環境陷阱速查表 |
 
 所有指令都在 **WSL2 Ubuntu 22.04** 內執行；Docker Engine 需鎖定 25.0.5、Fabric 2.5.9、
 Node.js 22+、Go 1.22+，版本對不上會踩到已知的相容性問題（原因見
-[docs/stage0-validation.md](docs/stage0-validation.md)）。
+[docs/SETUP.md](docs/SETUP.md) §0）。
 
 ## 專案結構
 
@@ -47,15 +47,13 @@ project_max/
 ├── gateway/               # Fabric Gateway REST API（Node.js / TypeScript）
 ├── web/                   # 車主／買家／鑑定師 HTML5 介面
 ├── mocks/                 # 監理站、保險公司外部系統模擬（Python）
-├── tests/e2e/             # UC-01/02/03＋EIR1 端到端腳本
-├── tests/perf/            # Hyperledger Caliper 效能測試（NFR2）
-└── docs/                  # 各階段設計文件與需求追蹤矩陣
+├── quick_deploy/          # 本機 WSL2 一鍵環境安裝與快速部署腳本
+├── deploy/                # AWS EC2 部署與 TLS 憑證更新腳本
+├── tests/e2e/             # UC-01/02/03＋EIR1＋組織隔離端到端測試腳本
+├── tests/perf/            # Hyperledger Caliper 與 PQC／TLS 效能測試腳本
+└── docs/                  # 系統白話說明、快速開始與完整搭建指南
 ```
-
-## 開發
-
-請參考 [CLAUDE.md](CLAUDE.md) 了解編程風格、Git 規範與常用指令。
 
 ## 授權
 
-TODO：選定授權後在此註明（並新增 `LICENSE` 檔案）。
+本專案採用 [MIT License](LICENSE) 授權。

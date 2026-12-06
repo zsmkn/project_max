@@ -11,8 +11,8 @@ export FABRIC_SAMPLES_HOME="${FABRIC_SAMPLES_HOME:-${HOME}/fabric/fabric-samples
 export PATH="${FABRIC_SAMPLES_HOME}/bin:/usr/local/go/bin:${PATH}"
 
 echo "==> [1/6] 安裝並鎖定環境（Docker 25.0.5 / containerd 1.6.28 / Fabric 2.5.9 / Node 22 / Go / Python）"
-chmod +x "${PROJECT_HOME}/setup-env.sh" "${PROJECT_HOME}/deploy/refresh-tls.sh"
-"${PROJECT_HOME}/setup-env.sh"
+chmod +x "${PROJECT_HOME}/quick_deploy/setup-env.sh" "${PROJECT_HOME}/deploy/refresh-tls.sh"
+"${PROJECT_HOME}/quick_deploy/setup-env.sh"
 
 echo "==> [2/6] 安裝 mocks/ Python 相依套件"
 pip3 install --quiet -r "${PROJECT_HOME}/mocks/requirements.txt"

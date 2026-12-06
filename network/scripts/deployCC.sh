@@ -30,7 +30,7 @@ packageChaincode() {
     export PATH="${PATH}:/usr/local/go/bin"
   fi
   command -v go >/dev/null 2>&1 \
-    || fatalln "找不到 go：封裝 Go 鏈碼需要本機 Go（執行 ./setup-env.sh 安裝，見 src/SETUP.md §0.5）"
+    || fatalln "找不到 go：封裝 Go 鏈碼需要本機 Go（執行 ./quick_deploy/setup-env.sh 安裝，見 docs/SETUP.md §0.5）"
   infoln "封裝鏈碼（來源：${CC_SRC_PATH}）"
   peer lifecycle chaincode package "${PACKAGE_FILE}" \
     --path "${CC_SRC_PATH}" --lang golang --label "${CC_LABEL}"

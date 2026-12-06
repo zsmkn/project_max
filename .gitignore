@@ -23,12 +23,12 @@ pqc/keys/
 *.block
 *.tar.gz
 
-# === 階段 7：Caliper 效能測試產生物（機器相依路徑／測試用私鑰／原始報告）===
+# === 階段 7：Caliper 與效能測試產生物（機器相依路徑／測試用私鑰／效能報告；測試腳本維持版控）===
 tests/perf/networkConfig.yaml
 tests/perf/setup/seedVehicles.json
 tests/perf/setup/perfOwnerKey.local.json
 tests/perf/reports/
-tests/perf/report.html
+tests/perf/*.html
 
 # === 作業系統 ===
 .DS_Store
@@ -80,4 +80,4 @@ venv/
 # === plan or archive ===
 archive/
 CLAUDE.md
-plan*.md
+*plan*.md

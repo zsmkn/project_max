@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 #
-# 一鍵部署腳本：依 quick_start.md／src/SETUP.md §9 的順序，啟動五組織 Fabric 網路、
+# 一鍵部署腳本：依 docs/quick_start.md／docs/SETUP.md §9 的順序，啟動五組織 Fabric 網路、
 # 部署鏈碼、Gateway 與 mocks 模擬服務，並可選擇執行端到端測試。
 #
 # 用法（在 WSL2 Ubuntu 22.04 內、repo 根目錄執行）：
-#   ./deploy.sh up [--e2e] [--no-mocks]   啟動整套系統（預設子指令；重跑安全，已完成的步驟會略過）
-#   ./deploy.sh stop                      只停止 Gateway 與 mocks，保留 Fabric 網路與帳本
-#   ./deploy.sh down                      停止 Gateway 與 mocks，並關閉、清除整個 Fabric 網路
-#   ./deploy.sh status                    顯示各元件目前狀態
+#   ./quick_deploy/deploy.sh up [--e2e] [--no-mocks]   啟動整套系統（預設子指令；重跑安全，已完成的步驟會略過）
+#   ./quick_deploy/deploy.sh stop                      只停止 Gateway 與 mocks，保留 Fabric 網路與帳本
+#   ./quick_deploy/deploy.sh down                      停止 Gateway 與 mocks，並關閉、清除整個 Fabric 網路
+#   ./quick_deploy/deploy.sh status                    顯示各元件目前狀態
 #
-# 前提：環境已依 src/SETUP.md §0 安裝完成。本腳本只做自檢，不會安裝或升級任何系統套件
+# 前提：環境已依 docs/SETUP.md §0 安裝完成。本腳本只做自檢，不會安裝或升級任何系統套件
 # （Docker Engine 必須維持鎖定在 25.0.5，見 CLAUDE.md 環境注意事項）。
 #
 # 可覆寫的環境變數：
@@ -20,7 +20,7 @@
 
 set -euo pipefail
 
-PROJECT_HOME=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+PROJECT_HOME=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 NETWORK_HOME="${PROJECT_HOME}/network"
 GATEWAY_HOME="${PROJECT_HOME}/gateway"
 RUN_DIR="${PROJECT_HOME}/.run"
@@ -115,7 +115,7 @@ peerAsReg() {
 }
 
 # ---------------------------------------------------------------------------
-# 0. 環境自檢（quick_start.md §0）
+# 0. 環境自檢（docs/quick_start.md §0）
 # ---------------------------------------------------------------------------
 
 checkPrereqs() {
@@ -124,16 +124,16 @@ checkPrereqs() {
   for bin in docker node npm python3 jq openssl; do
     command -v "$bin" >/dev/null 2>&1 || missing+=("$bin")
   done
-  [ ${#missing[@]} -eq 0 ] || fatalln "找不到指令：${missing[*]}（安裝方式見 src/SETUP.md §0）"
+  [ ${#missing[@]} -eq 0 ] || fatalln "找不到指令：${missing[*]}（安裝方式見 docs/SETUP.md §0）"
 
   [ -x "${FABRIC_SAMPLES_HOME}/bin/peer" ] \
-    || fatalln "找不到 ${FABRIC_SAMPLES_HOME}/bin/peer（見 src/SETUP.md §0.4，或設定 FABRIC_SAMPLES_HOME）"
+    || fatalln "找不到 ${FABRIC_SAMPLES_HOME}/bin/peer（見 docs/SETUP.md §0.4，或設定 FABRIC_SAMPLES_HOME）"
 
   local dockerVersion
   dockerVersion=$(docker version --format '{{.Server.Version}}' 2>/dev/null) \
     || fatalln "無法連線 Docker daemon（確認 Docker 已啟動、目前使用者在 docker 群組內）"
   [ "$dockerVersion" = "$REQUIRED_DOCKER_VERSION" ] \
-    || fatalln "Docker Engine 版本為 ${dockerVersion}，必須是 ${REQUIRED_DOCKER_VERSION}（26+ 會讓 chaincode 安裝失敗，見 src/SETUP.md §0.3）"
+    || fatalln "Docker Engine 版本為 ${dockerVersion}，必須是 ${REQUIRED_DOCKER_VERSION}（26+ 會讓 chaincode 安裝失敗，見 docs/SETUP.md §0.3）"
 
   local nodeVersion opensslVersion
   nodeVersion=$(node -p 'process.versions.node')
@@ -144,23 +144,23 @@ checkPrereqs() {
 
   for image in fabric-peer:2.5.9 fabric-orderer:2.5.9 fabric-ccenv:2.5.9 fabric-baseos:2.5.9 fabric-ca:1.5.9; do
     docker image inspect "hyperledger/${image}" >/dev/null 2>&1 \
-      || fatalln "找不到映像檔 hyperledger/${image}（見 src/SETUP.md §0.4；不可用 latest 標籤代替）"
+      || fatalln "找不到映像檔 hyperledger/${image}（見 docs/SETUP.md §0.4；不可用 latest 標籤代替）"
   done
 
   # peer lifecycle chaincode package 封裝 Go 鏈碼時會在本機執行 go 判斷 module 根目錄
   # （編譯仍在 fabric-ccenv:2.5.9 容器內），沒有 go 會在部署鏈碼時才失敗。
-  # 剛用 setup-env.sh 裝好、還沒重開終端機時 PATH 尚未包含 /usr/local/go/bin，先補上。
+  # 剛用 quick_deploy/setup-env.sh 裝好、還沒重開終端機時 PATH 尚未包含 /usr/local/go/bin，先補上。
   if ! command -v go >/dev/null 2>&1 && [ -x /usr/local/go/bin/go ]; then
     export PATH="${PATH}:/usr/local/go/bin"
   fi
   command -v go >/dev/null 2>&1 \
-    || fatalln "找不到 go：封裝鏈碼需要本機 Go（執行 ./setup-env.sh 安裝，見 src/SETUP.md §0.5）"
+    || fatalln "找不到 go：封裝鏈碼需要本機 Go（執行 ./quick_deploy/setup-env.sh 安裝，見 docs/SETUP.md §0.5）"
 
   successln "Docker ${dockerVersion}、Node.js ${nodeVersion}（OpenSSL ${opensslVersion}）、Fabric 映像檔皆符合"
 }
 
 # ---------------------------------------------------------------------------
-# 1. Fabric 網路與鏈碼（quick_start.md §1）
+# 1. Fabric 網路與鏈碼（docs/quick_start.md §1）
 # ---------------------------------------------------------------------------
 
 isChannelJoined() {
@@ -197,16 +197,16 @@ startNetwork() {
 
   stepln "部署鏈碼 ${CC_NAME}"
   # 已提交的鏈碼再以相同 sequence 執行 deployCC.sh 會在核准階段失敗；
-  # 鏈碼程式碼有改動時請照 src/SETUP.md §1 手動升級 CC_VERSION／CC_SEQUENCE。
+  # 鏈碼程式碼有改動時請照 docs/SETUP.md §1 手動升級 CC_VERSION／CC_SEQUENCE。
   if isChaincodeCommitted; then
-    infoln "鏈碼已提交過，略過（改過鏈碼需手動升級，見 src/SETUP.md §1）"
+    infoln "鏈碼已提交過，略過（改過鏈碼需手動升級，見 docs/SETUP.md §1）"
   else
     (cd "$NETWORK_HOME" && CC_VERSION="${CC_VERSION:-1.5}" CC_SEQUENCE=1 bash scripts/deployCC.sh)
   fi
 }
 
 # ---------------------------------------------------------------------------
-# 2. Gateway（quick_start.md §2）
+# 2. Gateway（docs/quick_start.md §2）
 # ---------------------------------------------------------------------------
 
 prepareGateway() {
@@ -247,7 +247,7 @@ startGateway() {
 }
 
 # ---------------------------------------------------------------------------
-# 3. 外部系統模擬服務（quick_start.md §3）
+# 3. 外部系統模擬服務（docs/quick_start.md §3）
 # ---------------------------------------------------------------------------
 
 # startMock <名稱> <python 模組> <埠>
@@ -287,8 +287,8 @@ printSummary() {
 
   Gateway 內部服務埠  http://127.0.0.1:${GATEWAY_INTERNAL_PORT}
   日誌目錄            ${RUN_DIR}
-  停止服務            ./deploy.sh stop   （保留網路與帳本）
-  完全清除            ./deploy.sh down
+  停止服務            ./quick_deploy/deploy.sh stop   （保留網路與帳本）
+  完全清除            ./quick_deploy/deploy.sh down
 EOF
 }
 
@@ -358,7 +358,7 @@ case "$MODE" in
   down) cmdDown ;;
   status) cmdStatus ;;
   *)
-    println "用法：./deploy.sh {up [--e2e] [--no-mocks]|stop|down|status}"
+    println "用法：./quick_deploy/deploy.sh {up [--e2e] [--no-mocks]|stop|down|status}"
     exit 1
     ;;
 esac

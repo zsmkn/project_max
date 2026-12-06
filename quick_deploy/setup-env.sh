@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 #
-# 一次性環境安裝腳本：在全新的 WSL2 Ubuntu 22.04 內，依 src/SETUP.md §0 安裝本專案
-# 需要的所有工具。裝完後執行 ./deploy.sh up --e2e 即可部署整套系統。
+# 一次性環境安裝腳本：在全新的 WSL2 Ubuntu 22.04 內，依 docs/SETUP.md §0 安裝本專案
+# 需要的所有工具。裝完後執行 ./quick_deploy/deploy.sh up --e2e 即可部署整套系統。
 #
 # 用法（在 WSL2 Ubuntu 22.04 內、repo 根目錄執行）：
-#   ./setup-env.sh             安裝必要元件（含 Go；舊的 --with-go 選項仍可用，效果相同）
+#   ./quick_deploy/setup-env.sh   安裝必要元件（含 Go；舊的 --with-go 選項仍可用，效果相同）
 #
 # 重跑安全：已裝好且版本正確的元件會略過。會用 sudo 安裝系統套件（過程中可能要求輸入
 # 一次密碼）；不會修改 sudoers，也不會動 Windows 端的 %USERPROFILE%\.wslconfig。
 #
-# 版本鎖定原因（詳見 src/SETUP.md §0、CLAUDE.md 環境注意事項）：
+# 版本鎖定原因（詳見 docs/SETUP.md §0）：
 #   Docker Engine 25.0.5   26 以上會讓 Fabric 2.5.9 peer 的 chaincode 安裝失敗
 #   Fabric 2.5.9／CA 1.5.9  需求書指定；映像檔一律用明確版號，不用 latest
 #   Node.js 22+            內建 OpenSSL 3.5+ 才支援 Kyber TLS（X25519MLKEM768）
@@ -18,7 +18,7 @@
 
 set -euo pipefail
 
-PROJECT_HOME=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+PROJECT_HOME=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 
 DOCKER_VERSION=5:25.0.5-1~ubuntu.22.04~jammy
 CONTAINERD_VERSION=1.6.28-1
@@ -50,7 +50,7 @@ runWithDocker() {
 
 checkPlatform() {
   stepln "確認執行環境"
-  [ "$(id -u)" -ne 0 ] || fatalln "請用一般使用者執行（腳本會在需要時自行呼叫 sudo），不要用 sudo ./setup-env.sh"
+  [ "$(id -u)" -ne 0 ] || fatalln "請用一般使用者執行（腳本會在需要時自行呼叫 sudo），不要用 sudo ./quick_deploy/setup-env.sh"
   grep -qi microsoft /proc/version || warnln "看起來不是在 WSL2 內執行；本專案只在 WSL2 Ubuntu 22.04 驗證過"
   local release
   release=$(. /etc/os-release && echo "${VERSION_ID:-unknown}")
@@ -200,9 +200,9 @@ printNextSteps() {
   cat >&2 <<EOF
   接下來：
   1. 關掉這個終端機、重新開啟 WSL（讓 docker 群組權限生效）
-  2. 建議在 Windows 端設定 %USERPROFILE%\\.wslconfig 停用 WSL 閒置逾時（見 src/SETUP.md §0.7），
+  2. 建議在 Windows 端設定 %USERPROFILE%\\.wslconfig 停用 WSL 閒置逾時（見 docs/SETUP.md §0.7），
      否則長時間沒操作時，WSL 可能連同所有容器一起被關閉
-  3. 回到專案目錄執行：./deploy.sh up --e2e
+  3. 回到專案目錄執行：./quick_deploy/deploy.sh up --e2e
 EOF
 }
 
