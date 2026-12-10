@@ -33,6 +33,21 @@ const PRESETS = {
       { id: 'AUD', mspId: 'AUDMSP', roleSlot: 'auditor', peerPort: 9051, couchdbPort: 7984, httpsPort: 8443, internalHttpPort: '' },
     ],
   },
+  hoyoHub: {
+    project: {
+      name: 'hoyo-hub-consortium',
+      channelName: 'hoyochannel',
+      domain: 'hoyohub.tw',
+      pqcTlsGroup: 'X25519MLKEM768',
+    },
+    modules: ['mod-pqc-auth', 'mod-sbe-governance', 'mod-sse-events', 'mod-hoyo-attestation'],
+    organizations: [
+      { id: 'HUB', mspId: 'HUBMSP', roleSlot: 'portal', peerPort: 7051, couchdbPort: 5984, httpsPort: 8441, internalHttpPort: 8081 },
+      { id: 'BOT', mspId: 'BOTMSP', roleSlot: 'discord_bot', peerPort: 8051, couchdbPort: 6984, httpsPort: 8442, internalHttpPort: 8082 },
+      { id: 'GUILD', mspId: 'GUILDMSP', roleSlot: 'community', peerPort: 9051, couchdbPort: 7984, httpsPort: 8443, internalHttpPort: '' },
+      { id: 'CREATOR', mspId: 'CREATORMSP', roleSlot: 'gallery', peerPort: 10051, couchdbPort: 8984, httpsPort: 8444, internalHttpPort: '' },
+    ],
+  },
 };
 
 const CATEGORY_LABELS = {
@@ -60,6 +75,7 @@ const els = {
   moduleGrid: document.getElementById('moduleGrid'),
   presetUsedCar: document.getElementById('presetUsedCar'),
   presetAssetAudit: document.getElementById('presetAssetAudit'),
+  presetHoyoHub: document.getElementById('presetHoyoHub'),
   projectName: document.getElementById('projectName'),
   channelName: document.getElementById('channelName'),
   projectDomain: document.getElementById('projectDomain'),
@@ -148,6 +164,7 @@ function applyPreset(key) {
   if (!preset) return;
   els.presetUsedCar.classList.toggle('active', key === 'usedCar');
   els.presetAssetAudit.classList.toggle('active', key === 'assetAudit');
+  els.presetHoyoHub.classList.toggle('active', key === 'hoyoHub');
 
   els.projectName.value = preset.project.name;
   els.channelName.value = preset.project.channelName;
@@ -425,6 +442,7 @@ async function init() {
 
   els.presetUsedCar.addEventListener('click', () => applyPreset('usedCar'));
   els.presetAssetAudit.addEventListener('click', () => applyPreset('assetAudit'));
+  els.presetHoyoHub.addEventListener('click', () => applyPreset('hoyoHub'));
 
   [els.projectName, els.channelName, els.projectDomain, els.pqcTlsGroup].forEach((input) => {
     input.addEventListener('input', renderYamlOutput);

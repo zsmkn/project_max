@@ -1,0 +1,52 @@
+framework: CAF-26M
+schemaVersion: "1.0"
+project:
+  name: hoyo-hub-consortium
+  channelName: hoyochannel
+  domain: hoyohub.tw
+
+fabric:
+  version: "2.5.9"
+  ordererNodes: 3
+  batchTimeout: "2s"
+  maxMessageCount: 10
+  stateDatabase: couchdb
+
+security:
+  pqcTlsGroup: "X25519MLKEM768"
+  enforcePqcTls: true
+  isolatedGateways: true
+
+organizations:
+  - id: HUB
+    mspId: HUBMSP
+    roleSlot: portal
+    peerPort: 7051
+    couchdbPort: 5984
+    httpsPort: 8441
+    internalHttpPort: 8081
+  - id: BOT
+    mspId: BOTMSP
+    roleSlot: discord_bot
+    peerPort: 8051
+    couchdbPort: 6984
+    httpsPort: 8442
+    internalHttpPort: 8082
+  - id: GUILD
+    mspId: GUILDMSP
+    roleSlot: community
+    peerPort: 9051
+    couchdbPort: 7984
+    httpsPort: 8443
+  - id: CREATOR
+    mspId: CREATORMSP
+    roleSlot: gallery
+    peerPort: 10051
+    couchdbPort: 8984
+    httpsPort: 8444
+
+modules:
+  - id: mod-hoyo-attestation
+    version: "1.0.0"
+  - id: mod-sse-events
+    version: "1.0.0"

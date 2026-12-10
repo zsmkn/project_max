@@ -97,6 +97,30 @@ test('測試 B：3 組織通用資產稽核設定（mod-asset-audit）自動補�
   runGoBuild(path.join(outDir, 'chaincode'));
 });
 
+test('測試 B2：HoYo Hub 4 組織玩家戰績與 2.5D 二創存證裝配並通過 go build', () => {
+  const outDir = path.join(REPO_ROOT, 'dist', 'test-hoyo-hub-consortium');
+  fs.rmSync(outDir, { recursive: true, force: true });
+
+  const result = assembleConsortium({
+    configPath: path.join(REPO_ROOT, 'examples', 'hoyo-hub', 'consortium.yaml'),
+    outDir,
+    repoRoot: REPO_ROOT,
+  });
+
+  assert.equal(result.project.name, 'hoyo-hub-consortium');
+  assert.deepEqual(result.chaincodeModules, ['mod-hoyo-attestation']);
+  assert.ok(result.resolvedModules.includes('mod-pqc-auth'));
+  assert.ok(result.resolvedModules.includes('mod-sbe-governance'));
+
+  const mainGo = fs.readFileSync(path.join(outDir, 'chaincode', 'main.go'), 'utf8');
+  assert.match(mainGo, /HoyoAttestationModule/);
+
+  const orgsEnv = fs.readFileSync(path.join(outDir, 'network', 'orgs.env'), 'utf8');
+  assert.match(orgsEnv, /PEER_ORG_CODES=\(hub bot guild creator\)/);
+
+  runGoBuild(path.join(outDir, 'chaincode'));
+});
+
 test('測試 C：衝突模組、鍵值命名空間重疊、缺少必填角色與埠號衝突皆應正確報錯', () => {
   const baseCfg = {
     framework: 'CAF-26M',

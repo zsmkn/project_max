@@ -73,6 +73,20 @@
       "optional": ["mod-sse-events"],
       "conflicts": [],
       "keyNamespaces": ["AST:"]
+    },
+    {
+      "id": "mod-hoyo-attestation",
+      "name": "HoYo Hub 玩家戰績與 2.5D 二創鏈上存證",
+      "version": "1.0.0",
+      "tier": "official",
+      "category": "domain",
+      "path": "modules/mod-hoyo-attestation",
+      "summary": "結合 HoYo Proxy Hub（絕區零／原神／星穹鐵道），提供抽卡統計見證、ML-DSA-65 裝備評分防偽存證與 2.5D 立繪原創存證。",
+      "tags": ["gaming", "hoyo-hub", "gacha", "leaderboard", "artwork", "discord-bot"],
+      "requires": ["mod-pqc-auth", "mod-sbe-governance"],
+      "optional": ["mod-sse-events"],
+      "conflicts": [],
+      "keyNamespaces": ["HOYO:", "GACHA:"]
     }
   ]
 }

@@ -1,0 +1,72 @@
+{
+  "$schema": "../../schemas/module.schema.json",
+  "id": "mod-hoyo-attestation",
+  "name": "HoYo Hub 玩家戰績與 2.5D 二創鏈上存證",
+  "version": "1.0.0",
+  "tier": "official",
+  "category": "domain",
+  "description": "結合 HoYo Proxy Hub（絕區零／原神／星穹鐵道），提供抽卡統計快照見證、ML-DSA-65 裝備評分防偽簽章存證與 2D→2.5D 立繪原創雜湊存證。",
+  "tags": [
+    "gaming",
+    "hoyo-hub",
+    "gacha",
+    "leaderboard",
+    "artwork",
+    "discord-bot"
+  ],
+  "requires": [
+    "mod-pqc-auth@^1.0.0",
+    "mod-sbe-governance@^1.0.0"
+  ],
+  "optional": [
+    "mod-sse-events@^1.0.0"
+  ],
+  "conflicts": [],
+  "keyNamespaces": [
+    "HOYO:",
+    "GACHA:"
+  ],
+  "roles": [
+    {
+      "slot": "portal",
+      "label": "HoYo Hub 主站節點",
+      "required": true,
+      "defaultOrg": "HUB"
+    },
+    {
+      "slot": "discord_bot",
+      "label": "Discord Bot 見證節點",
+      "required": true,
+      "defaultOrg": "BOT"
+    },
+    {
+      "slot": "community",
+      "label": "社群公會見證節點",
+      "required": true,
+      "defaultOrg": "GUILD"
+    },
+    {
+      "slot": "gallery",
+      "label": "2.5D 畫廊認證節點",
+      "required": false,
+      "defaultOrg": "CREATOR"
+    }
+  ],
+  "chaincode": {
+    "goPackage": "modules/mod-hoyo-attestation/contract",
+    "goModule": "caf26m/modules/mod-hoyo-attestation",
+    "contractStruct": "HoyoAttestationModule",
+    "functions": [
+      "AttestGachaSnapshot",
+      "AttestGearScore",
+      "AttestArtwork",
+      "GetRecord",
+      "RegisterPQCKey",
+      "GetPQCKey"
+    ]
+  },
+  "integrity": {
+    "algorithm": "sha256",
+    "digest": "74f76547c3eef3a3b3415b654ee25169f7ba4df7115285fdf4e6aacb44daf237"
+  }
+}
