@@ -1,0 +1,26 @@
+{
+  "$schema": "../../schemas/module.schema.json",
+  "id": "mod-audit-hash-chain",
+  "name": "不可否認防竄改稽核雜湊鏈（Tamper-Evident Log）",
+  "version": "1.0.0",
+  "tier": "official",
+  "category": "security",
+  "description": "針對關鍵寫入與權限變更建立獨立連續雜湊鏈（H_n = SHA256(H_{n-1} || TxPayload)），即使在帳本匯出後亦可獨立驗證紀錄未被遺漏或抽換。",
+  "tags": [
+    "audit",
+    "hash-chain",
+    "forensics",
+    "integrity"
+  ],
+  "requires": [],
+  "optional": [],
+  "conflicts": [],
+  "keyNamespaces": [
+    "AUDCHN:"
+  ],
+  "roles": [],
+  "integrity": {
+    "algorithm": "sha256",
+    "digest": "0b244e1ad1a29e707d7a8320faa2b4283288a0b74814f8896f2d943899171e67"
+  }
+}

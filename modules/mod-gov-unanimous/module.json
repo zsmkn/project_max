@@ -1,0 +1,26 @@
+{
+  "$schema": "../../schemas/module.schema.json",
+  "id": "mod-gov-unanimous",
+  "name": "全體一致同意背書引擎（All-Org Unanimous）",
+  "version": "1.0.0",
+  "tier": "official",
+  "category": "governance",
+  "description": "透過 core/pkg/pqcledger 的 UnanimousPolicy 要求聯盟內每一個組織均須簽署背書；為避免策略矛盾，與多數決引擎互斥。",
+  "tags": [
+    "endorsement",
+    "unanimous",
+    "consensus",
+    "high-assurance"
+  ],
+  "requires": [],
+  "optional": [],
+  "conflicts": [
+    "mod-gov-majority"
+  ],
+  "keyNamespaces": [],
+  "roles": [],
+  "integrity": {
+    "algorithm": "sha256",
+    "digest": "edac532c08660c47302e28e0a4d2a65b7e3a7749a580f348fa1b4c94f51de25e"
+  }
+}

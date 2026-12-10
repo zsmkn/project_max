@@ -1,0 +1,26 @@
+{
+  "$schema": "../../schemas/module.schema.json",
+  "id": "mod-pdc-field-encrypt",
+  "name": "Fabric 私有資料集合（PDC）機密分片",
+  "version": "1.0.0",
+  "tier": "official",
+  "category": "security",
+  "description": "透過 Hyperledger Fabric 原生 Private Data Collection 隔離機密資料，未獲授權的聯盟組織僅見雜湊證明而無法讀取明文內容。",
+  "tags": [
+    "pdc",
+    "private-data",
+    "confidentiality",
+    "fabric"
+  ],
+  "requires": [],
+  "optional": [],
+  "conflicts": [],
+  "keyNamespaces": [
+    "PDC:"
+  ],
+  "roles": [],
+  "integrity": {
+    "algorithm": "sha256",
+    "digest": "386fa5cb5a5600cbb02391625b8205c65f260b46e134543013f181abe41b0262"
+  }
+}

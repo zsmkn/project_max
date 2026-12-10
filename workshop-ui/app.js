@@ -182,6 +182,26 @@ function applyPreset(key) {
   renderAll();
 }
 
+function updateCategoryCounts() {
+  if (!state.registry) return;
+  const counts = { all: state.registry.modules.length };
+  for (const m of state.registry.modules) {
+    counts[m.category] = (counts[m.category] || 0) + 1;
+  }
+  const baseLabels = {
+    all: '全部',
+    security: '密碼安全',
+    governance: '治理背書',
+    domain: '業務領域',
+    integration: '外部整合',
+  };
+  els.categoryTabs.querySelectorAll('.tab').forEach((tab) => {
+    const cat = tab.dataset.category;
+    const n = counts[cat] || 0;
+    tab.textContent = `${baseLabels[cat] || cat} (${n})`;
+  });
+}
+
 function renderCatalog() {
   if (!state.registry) return;
   const locked = getLockedByDependents();
@@ -209,6 +229,7 @@ function renderCatalog() {
       .join('');
 
     const reqText = (mod.requires || []).length ? mod.requires.join(', ') : '無';
+    const confText = (mod.conflicts || []).length ? `<div><strong>互斥模組：</strong>${mod.conflicts.join(', ')}</div>` : '';
 
     let btnClass = 'toggle-btn';
     let btnLabel = '＋ 加入裝配';
@@ -240,6 +261,7 @@ function renderCatalog() {
       <p class="mod-summary">${mod.summary}</p>
       <div class="mod-meta">
         <div><strong>相依模組：</strong>${reqText}</div>
+        ${confText}
         <div><strong>標籤：</strong>${(mod.tags || []).map((t) => `#${t}`).join(' ')}</div>
       </div>
       <div class="mod-footer">
@@ -418,6 +440,7 @@ async function init() {
       state.modulesById.set(mod.id, mod);
     }
     els.registryMeta.textContent = `Registry v${state.registry.registryVersion} · ${state.registry.modules.length} 個官方模組`;
+    updateCategoryCounts();
     applyPreset('usedCar');
   } catch (err) {
     els.registryMeta.textContent = '市集載入失敗';

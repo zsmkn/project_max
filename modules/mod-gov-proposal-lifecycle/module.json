@@ -1,0 +1,30 @@
+{
+  "$schema": "../../schemas/module.schema.json",
+  "id": "mod-gov-proposal-lifecycle",
+  "name": "鏈上治理提案與參數熱更新引擎",
+  "version": "1.0.0",
+  "tier": "official",
+  "category": "governance",
+  "description": "讓業務規則參數（如 scoring_config.json 內的扣分權重）可經由多方提案投票在鏈上透明更新，無需重新打包部署整個鏈碼。",
+  "tags": [
+    "proposal",
+    "onchain-governance",
+    "hot-reload",
+    "config"
+  ],
+  "requires": [
+    "mod-sbe-governance@^1.0.0"
+  ],
+  "optional": [
+    "mod-gov-timelock@^1.0.0"
+  ],
+  "conflicts": [],
+  "keyNamespaces": [
+    "PROP:"
+  ],
+  "roles": [],
+  "integrity": {
+    "algorithm": "sha256",
+    "digest": "e0ab3cc16c763d893dfd1703d871bbd99360eef627d20748c6529806b08f477a"
+  }
+}

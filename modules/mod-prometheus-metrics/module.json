@@ -1,0 +1,26 @@
+{
+  "$schema": "../../schemas/module.schema.json",
+  "id": "mod-prometheus-metrics",
+  "name": "Prometheus + Grafana 可觀測性指標匯出",
+  "version": "1.0.0",
+  "tier": "official",
+  "category": "integration",
+  "description": "整合 Fabric 原生 Operations Endpoint 與 Gateway 自訂 Metrics，讓維運與口試展示能即時監看各組織吞吐量、錯誤率與節點健康狀態。",
+  "tags": [
+    "prometheus",
+    "grafana",
+    "observability",
+    "metrics"
+  ],
+  "requires": [],
+  "optional": [],
+  "conflicts": [],
+  "keyNamespaces": [
+    "METRICS:"
+  ],
+  "roles": [],
+  "integrity": {
+    "algorithm": "sha256",
+    "digest": "0ca78bd0fec79903c70818c148eb2b4fdf2196034b537f7766bb8356825bebd3"
+  }
+}

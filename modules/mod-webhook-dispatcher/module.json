@@ -1,0 +1,29 @@
+{
+  "$schema": "../../schemas/module.schema.json",
+  "id": "mod-webhook-dispatcher",
+  "name": "事件驅動 Webhook 通知轉接器（Discord / Slack / LINE）",
+  "version": "1.0.0",
+  "tier": "official",
+  "category": "integration",
+  "description": "橋接鏈碼事件與外部通訊平台，支援異常扣分即時告警、HoYo Hub Discord 機器人排行榜通知與失敗指數退避重試。",
+  "tags": [
+    "webhook",
+    "discord",
+    "slack",
+    "line",
+    "hmac"
+  ],
+  "requires": [
+    "mod-sse-events@^1.0.0"
+  ],
+  "optional": [],
+  "conflicts": [],
+  "keyNamespaces": [
+    "WHK:"
+  ],
+  "roles": [],
+  "integrity": {
+    "algorithm": "sha256",
+    "digest": "532e64b977d75ca21d7143767d2f59c8b3fd4eaa4ccb670778a1b8562dd673f7"
+  }
+}

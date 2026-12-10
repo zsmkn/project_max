@@ -1,0 +1,28 @@
+{
+  "$schema": "../../schemas/module.schema.json",
+  "id": "mod-gov-timelock",
+  "name": "高危交易時間鎖與冷靜期（Timelock）",
+  "version": "1.0.0",
+  "tier": "official",
+  "category": "governance",
+  "description": "高風險操作提交後先進入待生效佇列（Pending），經過設定之冷靜期且無異議後方可正式執行，大幅降低誤操作與內部威脅衝擊。",
+  "tags": [
+    "timelock",
+    "cooling-period",
+    "safety",
+    "governance"
+  ],
+  "requires": [],
+  "optional": [
+    "mod-sbe-governance@^1.0.0"
+  ],
+  "conflicts": [],
+  "keyNamespaces": [
+    "TLOCK:"
+  ],
+  "roles": [],
+  "integrity": {
+    "algorithm": "sha256",
+    "digest": "db8ef2a80a7d244fe1e0183d0e7ffc415fa769fa904a47780b62fd0792b6e369"
+  }
+}

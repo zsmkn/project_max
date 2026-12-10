@@ -1,0 +1,29 @@
+{
+  "$schema": "../../schemas/module.schema.json",
+  "id": "mod-pqc-slhdsa",
+  "name": "SLH-DSA（SPHINCS+）無狀態雜湊簽章備援",
+  "version": "1.0.0",
+  "tier": "official",
+  "category": "security",
+  "description": "導入以雜湊函式為基礎的 SLH-DSA（FIPS 205）驗章規範，當未來格密碼出現理論突破時仍可提供獨立的密碼學安全退路。",
+  "tags": [
+    "pqc",
+    "slh-dsa",
+    "sphincs+",
+    "hash-based",
+    "fips-205"
+  ],
+  "requires": [],
+  "optional": [
+    "mod-pqc-auth@^1.0.0"
+  ],
+  "conflicts": [],
+  "keyNamespaces": [
+    "SLH:"
+  ],
+  "roles": [],
+  "integrity": {
+    "algorithm": "sha256",
+    "digest": "764319438e273e37dab0a618255656c5898cfc659be57eee3e564ad5c349f3be"
+  }
+}

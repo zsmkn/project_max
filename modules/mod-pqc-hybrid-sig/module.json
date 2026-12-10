@@ -1,0 +1,29 @@
+{
+  "$schema": "../../schemas/module.schema.json",
+  "id": "mod-pqc-hybrid-sig",
+  "name": "雙層混合簽章（ECDSA P-256 + ML-DSA-65）",
+  "version": "1.0.0",
+  "tier": "official",
+  "category": "security",
+  "description": "強制要求高敏交易同時附帶既有 FIPS 186-4 ECDSA P-256 簽章與 FIPS 204 ML-DSA-65 簽章，任一驗證失敗即拒絕上鏈。",
+  "tags": [
+    "pqc",
+    "hybrid",
+    "ecdsa",
+    "ml-dsa-65",
+    "compliance"
+  ],
+  "requires": [
+    "mod-pqc-auth@^1.0.0"
+  ],
+  "optional": [],
+  "conflicts": [],
+  "keyNamespaces": [
+    "HYBSIG:"
+  ],
+  "roles": [],
+  "integrity": {
+    "algorithm": "sha256",
+    "digest": "48e3cf5b46aa9fad17a20067d809eaa7f74e506b712e722b94d992476915de70"
+  }
+}

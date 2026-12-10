@@ -1,0 +1,26 @@
+{
+  "$schema": "../../schemas/module.schema.json",
+  "id": "mod-gov-rate-limiter",
+  "name": "組織級交易限流與防灌水配額（Rate Limiter）",
+  "version": "1.0.0",
+  "tier": "official",
+  "category": "governance",
+  "description": "透過滑動時間窗與組織配額上限，確保單一故障或惡意節點不會拖垮整體聯盟鏈的出塊延遲與 TPS。",
+  "tags": [
+    "rate-limit",
+    "quota",
+    "anti-dos",
+    "stability"
+  ],
+  "requires": [],
+  "optional": [],
+  "conflicts": [],
+  "keyNamespaces": [
+    "RLIM:"
+  ],
+  "roles": [],
+  "integrity": {
+    "algorithm": "sha256",
+    "digest": "0ab207770fdead1a0447e862cd596ff9b8d84710752c3080b137ecfd955eeb32"
+  }
+}

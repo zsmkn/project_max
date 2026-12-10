@@ -1,0 +1,30 @@
+{
+  "$schema": "../../schemas/module.schema.json",
+  "id": "mod-pqc-key-escrow",
+  "name": "門檻式金鑰託管與遺失復原（M-of-N Recovery）",
+  "version": "1.0.0",
+  "tier": "official",
+  "category": "security",
+  "description": "擴充 ForceRebindPQCKey 機制，將單一組織強制重綁升級為多組織門檻核准流程，並於鏈上記錄完整託管與復原審批軌跡。",
+  "tags": [
+    "key-recovery",
+    "escrow",
+    "threshold",
+    "pqc"
+  ],
+  "requires": [
+    "mod-pqc-auth@^1.0.0"
+  ],
+  "optional": [
+    "mod-gov-timelock@^1.0.0"
+  ],
+  "conflicts": [],
+  "keyNamespaces": [
+    "ESCROW:"
+  ],
+  "roles": [],
+  "integrity": {
+    "algorithm": "sha256",
+    "digest": "68ee413462710f5b45628e92c5afec7b7630ebe2e00be8b2913cbbac18e0bab8"
+  }
+}

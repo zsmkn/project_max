@@ -1,0 +1,25 @@
+{
+  "$schema": "../../schemas/module.schema.json",
+  "id": "mod-rest-openapi",
+  "name": "OpenAPI 3.1 / Swagger 自動文件與 SDK 產生器",
+  "version": "1.0.0",
+  "tier": "official",
+  "category": "integration",
+  "description": "降低前端與外部系統串接門檻，開發者免手寫 API 文件即可透過標準 OpenAPI 規格測試各組織隔離 Gateway 端點。",
+  "tags": [
+    "openapi",
+    "swagger",
+    "rest",
+    "sdk",
+    "dx"
+  ],
+  "requires": [],
+  "optional": [],
+  "conflicts": [],
+  "keyNamespaces": [],
+  "roles": [],
+  "integrity": {
+    "algorithm": "sha256",
+    "digest": "33fe48d4ee273b7e4b7d230b98ab975116ed07c46c618f3d685966095404854f"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "$schema": "../../schemas/module.schema.json",
+  "id": "mod-mtls-strict-pinning",
+  "name": "雙向 mTLS 憑證釘選與短效自動輪換",
+  "version": "1.0.0",
+  "tier": "official",
+  "category": "security",
+  "description": "於隔離式 Gateway 容器層強化雙向 TLS 身分驗證與憑證指紋白名單，並結合短效憑證策略縮短金鑰暴露視窗。",
+  "tags": [
+    "mtls",
+    "tls-1.3",
+    "cert-pinning",
+    "zero-trust"
+  ],
+  "requires": [],
+  "optional": [
+    "mod-pqc-auth@^1.0.0"
+  ],
+  "conflicts": [],
+  "keyNamespaces": [
+    "MTLS:"
+  ],
+  "roles": [],
+  "integrity": {
+    "algorithm": "sha256",
+    "digest": "2692ef2a7186047daf1a369906a80a94e0271ac926837c96ac250f889a850758"
+  }
+}

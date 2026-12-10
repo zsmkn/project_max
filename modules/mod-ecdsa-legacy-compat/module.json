@@ -1,0 +1,28 @@
+{
+  "$schema": "../../schemas/module.schema.json",
+  "id": "mod-ecdsa-legacy-compat",
+  "name": "ECDSA P-256 傳統相容與基準對照組",
+  "version": "1.0.0",
+  "tier": "official",
+  "category": "security",
+  "description": "提供標準 NIST P-256 ECDSA 驗章支援，方便與既有硬體安全模組（HSM）互通或作為後量子效能評測對照組；不可與強制 Level 5 純後量子模組同時啟用。",
+  "tags": [
+    "ecdsa",
+    "p-256",
+    "legacy",
+    "benchmark"
+  ],
+  "requires": [],
+  "optional": [],
+  "conflicts": [
+    "mod-pqc-mldsa87"
+  ],
+  "keyNamespaces": [
+    "ECDSA:"
+  ],
+  "roles": [],
+  "integrity": {
+    "algorithm": "sha256",
+    "digest": "8a31f4c9a2bdedc6d8ebb282288580df66d3791a52ba298acf2f0ac2c95ae139"
+  }
+}

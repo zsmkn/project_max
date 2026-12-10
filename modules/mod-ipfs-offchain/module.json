@@ -1,0 +1,27 @@
+{
+  "$schema": "../../schemas/module.schema.json",
+  "id": "mod-ipfs-offchain",
+  "name": "IPFS / S3 鏈下大檔內容尋址儲存",
+  "version": "1.0.0",
+  "tier": "official",
+  "category": "integration",
+  "description": "解決區塊鏈帳本不宜存放大檔的痛點，透過內容尋址（CID）與雜湊校驗確保鏈下圖檔與鏈上存證一對一防篡改綁定。",
+  "tags": [
+    "ipfs",
+    "s3",
+    "offchain",
+    "storage",
+    "cid"
+  ],
+  "requires": [],
+  "optional": [],
+  "conflicts": [],
+  "keyNamespaces": [
+    "IPFS:"
+  ],
+  "roles": [],
+  "integrity": {
+    "algorithm": "sha256",
+    "digest": "31fb95879d79408d1109548103cdd274f47db61a88442d2d5896ba1ff2073551"
+  }
+}

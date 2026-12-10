@@ -1,0 +1,26 @@
+{
+  "$schema": "../../schemas/module.schema.json",
+  "id": "mod-gov-majority",
+  "name": "多數決背書引擎（Majority Quorum >50%）",
+  "version": "1.0.0",
+  "tier": "official",
+  "category": "governance",
+  "description": "透過 core/pkg/pqcledger 的 MajorityPolicy 自動產生過半數 N-of-M 簽章政策，容忍近半數節點維護離線；與全體一致同意引擎互斥。",
+  "tags": [
+    "endorsement",
+    "majority",
+    "quorum",
+    "fault-tolerance"
+  ],
+  "requires": [],
+  "optional": [],
+  "conflicts": [
+    "mod-gov-unanimous"
+  ],
+  "keyNamespaces": [],
+  "roles": [],
+  "integrity": {
+    "algorithm": "sha256",
+    "digest": "1d0c68cd52e761f2cb67ac5783521935c5e03e9549b9d38b47be299bb1560da5"
+  }
+}

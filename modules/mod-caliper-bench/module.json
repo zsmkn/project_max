@@ -1,0 +1,28 @@
+{
+  "$schema": "../../schemas/module.schema.json",
+  "id": "mod-caliper-bench",
+  "name": "Hyperledger Caliper 自動化壓測套件",
+  "version": "1.0.0",
+  "tier": "official",
+  "category": "integration",
+  "description": "封裝本專案 4,950 筆 AWS EC2 實證壓測流程，讓任何透過 CAF-26M 組裝的新領域聯盟鏈都能立即產出標準化效能評估報表。",
+  "tags": [
+    "caliper",
+    "benchmark",
+    "tps",
+    "performance"
+  ],
+  "requires": [],
+  "optional": [
+    "mod-prometheus-metrics@^1.0.0"
+  ],
+  "conflicts": [],
+  "keyNamespaces": [
+    "BENCH:"
+  ],
+  "roles": [],
+  "integrity": {
+    "algorithm": "sha256",
+    "digest": "6d59fd0e968daf1cabca4de2a642b4f77298627dda01a49e54c40bd58ef16032"
+  }
+}

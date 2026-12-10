@@ -1,0 +1,28 @@
+{
+  "$schema": "../../schemas/module.schema.json",
+  "id": "mod-gov-weighted-vote",
+  "name": "加權投票與組織治理權重引擎",
+  "version": "1.0.0",
+  "tier": "official",
+  "category": "governance",
+  "description": "允許聯盟依治理章程配置各 MSP 的決策權重與通過門檻，適合主管機關與民間機構共同治理的分級聯盟。",
+  "tags": [
+    "voting",
+    "weighted",
+    "governance",
+    "quorum"
+  ],
+  "requires": [],
+  "optional": [
+    "mod-sbe-governance@^1.0.0"
+  ],
+  "conflicts": [],
+  "keyNamespaces": [
+    "WGOV:"
+  ],
+  "roles": [],
+  "integrity": {
+    "algorithm": "sha256",
+    "digest": "094620036869e14d591904beaba2f4121aa2130da9a98fb92746348e75680513"
+  }
+}

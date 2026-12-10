@@ -1,0 +1,26 @@
+{
+  "$schema": "../../schemas/module.schema.json",
+  "id": "mod-zk-salted-commit",
+  "name": "零知識加鹽雜湊承諾與隱私欄位遮罩",
+  "version": "1.0.0",
+  "tier": "official",
+  "category": "security",
+  "description": "透過 core/pkg/pqcledger 的 SaltedCommitment 與常數時間比對 VerifySaltedCommitment，讓敏感欄位不上明文鏈卻保有可驗證不可否認性。",
+  "tags": [
+    "privacy",
+    "zk-commitment",
+    "gdpr",
+    "masking"
+  ],
+  "requires": [],
+  "optional": [],
+  "conflicts": [],
+  "keyNamespaces": [
+    "ZKCMT:"
+  ],
+  "roles": [],
+  "integrity": {
+    "algorithm": "sha256",
+    "digest": "0a0e5f3176dd45b1a1da65a1fb5d9d414203026b94037337ac372194622f2ccb"
+  }
+}
