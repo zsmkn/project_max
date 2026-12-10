@@ -78,7 +78,7 @@ const els = {
 };
 
 async function fetchRegistry() {
-  const candidates = ['../registry/registry.json', './registry/registry.json', '/registry/registry.json'];
+  const candidates = ['./registry/registry.json', '../registry/registry.json', '/registry/registry.json'];
   let lastErr;
   for (const url of candidates) {
     try {
