@@ -1,0 +1,27 @@
+{
+  "$schema": "../../schemas/module.schema.json",
+  "id": "mod-pqc-auth",
+  "name": "ML-DSA-65 鏈上驗章與 X25519MLKEM768 邊界加密",
+  "version": "1.0.0",
+  "tier": "official",
+  "category": "security",
+  "description": "整合 NIST FIPS 204（ML-DSA-65）鏈碼驗章、公鑰持有證明、版本化換鑰授權、治理機構強制重綁，以及 TLS 1.3 後量子混合金鑰交換（X25519MLKEM768）。",
+  "tags": [
+    "pqc",
+    "ml-dsa-65",
+    "ml-kem-768",
+    "security"
+  ],
+  "requires": [],
+  "optional": [],
+  "conflicts": [],
+  "keyNamespaces": [
+    "PQC:",
+    "PQCLOG:"
+  ],
+  "roles": [],
+  "integrity": {
+    "algorithm": "sha256",
+    "digest": "9f32ecc5f3dcc8bfe99ef055f59b2dff02aa63ac568e693b5997c3198ec2d245"
+  }
+}

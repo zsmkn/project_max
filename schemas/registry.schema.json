@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://caf-26m.local/schemas/registry.schema.json",
+  "title": "CAF-26M Module Registry Index",
+  "description": "CAF-26M 模組市集總索引（registry/registry.json）規格，供靜態工作坊前端與 CLI 讀取。",
+  "type": "object",
+  "required": ["registryVersion", "framework", "updatedAt", "modules"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "registryVersion": { "type": "string", "const": "1.0" },
+    "framework": { "type": "string", "const": "CAF-26M" },
+    "updatedAt": { "type": "string", "format": "date-time" },
+    "modules": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "version", "tier", "category", "path", "summary", "tags", "requires"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^mod-[a-z0-9]+(?:-[a-z0-9]+)*$" },
+          "name": { "type": "string", "minLength": 1 },
+          "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+          "tier": { "type": "string", "enum": ["official", "verified", "community"] },
+          "category": { "type": "string", "enum": ["security", "governance", "domain", "integration", "ui"] },
+          "path": { "type": "string", "pattern": "^modules/mod-[a-z0-9]+(?:-[a-z0-9]+)*$" },
+          "summary": { "type": "string", "minLength": 1 },
+          "tags": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 },
+            "uniqueItems": true
+          },
+          "requires": {
+            "type": "array",
+            "items": { "type": "string", "pattern": "^mod-[a-z0-9]+(?:-[a-z0-9]+)*$" },
+            "uniqueItems": true
+          },
+          "optional": {
+            "type": "array",
+            "items": { "type": "string", "pattern": "^mod-[a-z0-9]+(?:-[a-z0-9]+)*$" },
+            "uniqueItems": true
+          },
+          "conflicts": {
+            "type": "array",
+            "items": { "type": "string", "pattern": "^mod-[a-z0-9]+(?:-[a-z0-9]+)*$" },
+            "uniqueItems": true
+          },
+          "keyNamespaces": {
+            "type": "array",
+            "items": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]*:$" },
+            "uniqueItems": true
+          }
+        }
+      }
+    }
+  }
+}

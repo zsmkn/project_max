@@ -1,0 +1,168 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://caf-26m.local/schemas/module.schema.json",
+  "title": "CAF-26M Module Manifest",
+  "description": "CAF-26M 模組描述檔（module.json）規格，定義相依關係、角色槽位、鍵值命名空間與程式掛載點。",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "version",
+    "tier",
+    "category",
+    "description",
+    "tags",
+    "requires",
+    "optional",
+    "conflicts",
+    "keyNamespaces",
+    "roles",
+    "integrity"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^mod-[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "description": "唯一模組識別碼，必須以 mod- 開頭。"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?$"
+    },
+    "tier": {
+      "type": "string",
+      "enum": ["official", "verified", "community"]
+    },
+    "category": {
+      "type": "string",
+      "enum": ["security", "governance", "domain", "integration", "ui"]
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "tags": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "uniqueItems": true
+    },
+    "requires": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^mod-[a-z0-9]+(?:-[a-z0-9]+)*(?:@[~^]?\\d+\\.\\d+\\.\\d+)?$"
+      },
+      "uniqueItems": true
+    },
+    "optional": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^mod-[a-z0-9]+(?:-[a-z0-9]+)*(?:@[~^]?\\d+\\.\\d+\\.\\d+)?$"
+      },
+      "uniqueItems": true
+    },
+    "conflicts": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^mod-[a-z0-9]+(?:-[a-z0-9]+)*$"
+      },
+      "uniqueItems": true
+    },
+    "keyNamespaces": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Z][A-Z0-9_]*:$"
+      },
+      "uniqueItems": true,
+      "description": "模組保留之世界狀態鍵前綴（如 VEH:、AST:），由裝配器與市集校驗全域唯一性。"
+    },
+    "roles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["slot", "label", "required", "defaultOrg"],
+        "additionalProperties": false,
+        "properties": {
+          "slot": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]*$"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "defaultOrg": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9]{1,7}$"
+          }
+        }
+      }
+    },
+    "chaincode": {
+      "type": "object",
+      "required": ["goPackage", "contractStruct", "functions"],
+      "additionalProperties": false,
+      "properties": {
+        "goPackage": { "type": "string", "minLength": 1 },
+        "goModule": { "type": "string", "minLength": 1 },
+        "contractStruct": { "type": "string", "minLength": 1 },
+        "functions": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "gateway": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "routesEntry": { "type": "string", "minLength": 1 },
+        "internalLoopbackRoles": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "configFiles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["path", "description"],
+        "additionalProperties": false,
+        "properties": {
+          "path": { "type": "string", "minLength": 1 },
+          "description": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "integrity": {
+      "type": "object",
+      "required": ["algorithm", "digest"],
+      "additionalProperties": false,
+      "properties": {
+        "algorithm": {
+          "type": "string",
+          "const": "sha256"
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    }
+  }
+}

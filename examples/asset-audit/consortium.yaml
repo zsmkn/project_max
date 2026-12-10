@@ -1,0 +1,45 @@
+framework: CAF-26M
+schemaVersion: "1.0"
+project:
+  name: medical-asset-audit
+  channelName: assetchannel
+  domain: assetnet.tw
+
+fabric:
+  version: "2.5.9"
+  ordererNodes: 3
+  batchTimeout: "2s"
+  maxMessageCount: 10
+  stateDatabase: couchdb
+
+security:
+  pqcTlsGroup: "X25519MLKEM768"
+  enforcePqcTls: true
+  isolatedGateways: true
+
+organizations:
+  - id: AUTH
+    mspId: AUTHMSP
+    roleSlot: authority
+    peerPort: 7051
+    couchdbPort: 5984
+    httpsPort: 8441
+    internalHttpPort: 8081
+  - id: CUST
+    mspId: CUSTMSP
+    roleSlot: custodian
+    peerPort: 8051
+    couchdbPort: 6984
+    httpsPort: 8442
+  - id: AUD
+    mspId: AUDMSP
+    roleSlot: auditor
+    peerPort: 9051
+    couchdbPort: 7984
+    httpsPort: 8443
+
+modules:
+  - id: mod-asset-audit
+    version: "1.0.0"
+  - id: mod-sse-events
+    version: "1.0.0"

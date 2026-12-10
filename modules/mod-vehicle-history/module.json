@@ -1,0 +1,93 @@
+{
+  "$schema": "../../schemas/module.schema.json",
+  "id": "mod-vehicle-history",
+  "name": "二手車全生命週期履歷與誠信評分",
+  "version": "1.0.0",
+  "tier": "official",
+  "category": "domain",
+  "description": "提供車輛出廠零件雜湊綁定、保養/理賠/鑑定事件記錄、動態誠信評分與殘值估算。",
+  "tags": [
+    "automotive",
+    "digital-twin",
+    "scoring",
+    "lifecycle"
+  ],
+  "requires": [
+    "mod-pqc-auth@^1.0.0",
+    "mod-sbe-governance@^1.0.0"
+  ],
+  "optional": [
+    "mod-sse-events@^1.0.0"
+  ],
+  "conflicts": [],
+  "keyNamespaces": [
+    "VEH:",
+    "EVT:",
+    "PART:",
+    "CLAIM:"
+  ],
+  "roles": [
+    {
+      "slot": "regulator",
+      "label": "監理機關",
+      "required": true,
+      "defaultOrg": "REG"
+    },
+    {
+      "slot": "manufacturer",
+      "label": "原車廠",
+      "required": true,
+      "defaultOrg": "OEM"
+    },
+    {
+      "slot": "service",
+      "label": "維修保養廠",
+      "required": true,
+      "defaultOrg": "SVC"
+    },
+    {
+      "slot": "insurer",
+      "label": "保險公司",
+      "required": false,
+      "defaultOrg": "INS"
+    },
+    {
+      "slot": "appraiser",
+      "label": "第三方鑑定中心",
+      "required": false,
+      "defaultOrg": "APP"
+    }
+  ],
+  "chaincode": {
+    "goPackage": "modules/mod-vehicle-history/contract",
+    "goModule": "caf26m/modules/mod-vehicle-history",
+    "contractStruct": "VehicleModule",
+    "functions": [
+      "InitVehicle",
+      "AddMaintenance",
+      "RecordClaim",
+      "SubmitInspection",
+      "TransferOwnership",
+      "ScrapVehicle",
+      "GetSummary",
+      "GetVehicleHistory"
+    ]
+  },
+  "gateway": {
+    "routesEntry": "gateway/routes.ts",
+    "internalLoopbackRoles": [
+      "regulator",
+      "insurer"
+    ]
+  },
+  "configFiles": [
+    {
+      "path": "config/scoring_config.json",
+      "description": "誠信扣分規則（里程倒退、有理賠無維修、零件重複綁定）與殘值折舊參數"
+    }
+  ],
+  "integrity": {
+    "algorithm": "sha256",
+    "digest": "570c80d126dd5f7f0a212c0b95cac05d82fb85d94e5a4494515d71adc480a752"
+  }
+}

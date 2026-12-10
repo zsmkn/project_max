@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CAF-26M 模組工作坊 | Consortium Architecture Framework</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-badge">CAF-26M</span>
+        <div>
+          <h1>集成聯盟框架・模組工作坊</h1>
+          <p class="subtitle">Hyperledger Fabric 2.5.9 × 後量子密碼學（ML-DSA-65 / X25519MLKEM768）零後端裝配市集</p>
+        </div>
+      </div>
+      <div class="topbar-stats">
+        <span id="registryMeta" class="meta-pill">載入市集中...</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- 左欄：模組市集瀏覽區 -->
+    <section class="catalog-pane">
+      <div class="toolbar">
+        <div class="search-box">
+          <input id="searchInput" type="search" placeholder="搜尋模組名稱、代號、標籤（如 pqc、automotive、audit）..." autocomplete="off" />
+        </div>
+        <div class="category-tabs" id="categoryTabs" role="tablist">
+          <button class="tab active" data-category="all">全部</button>
+          <button class="tab" data-category="security">密碼安全</button>
+          <button class="tab" data-category="governance">治理背書</button>
+          <button class="tab" data-category="domain">業務領域</button>
+          <button class="tab" data-category="integration">外部整合</button>
+        </div>
+      </div>
+
+      <div id="catalogAlert" class="alert hidden"></div>
+      <div id="moduleGrid" class="module-grid"></div>
+    </section>
+
+    <!-- 右欄：聯盟裝配與組織埠號設定面板 -->
+    <aside class="builder-pane">
+      <div class="panel">
+        <div class="panel-header">
+          <h2>1. 快速範本與專案設定</h2>
+          <div class="preset-btns">
+            <button id="presetUsedCar" class="btn-chip active" type="button">🚗 二手車 5 組織</button>
+            <button id="presetAssetAudit" class="btn-chip" type="button">🏥 資產稽核 3 組織</button>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <label>
+            專案代號（project.name）
+            <input id="projectName" type="text" value="used-car-consortium" />
+          </label>
+          <label>
+            通道名稱（channelName）
+            <input id="channelName" type="text" value="vehiclechannel" />
+          </label>
+          <label>
+            聯盟網域（domain）
+            <input id="projectDomain" type="text" value="vehiclenet.tw" />
+          </label>
+          <label>
+            邊界 PQC TLS 群組
+            <input id="pqcTlsGroup" type="text" value="X25519MLKEM768" />
+          </label>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h2>2. 已勾選模組（<span id="selectedCount">0</span>）</h2>
+          <span id="namespaceSummary" class="ns-summary">鍵前綴：-</span>
+        </div>
+        <div id="selectedList" class="selected-pills"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h2>3. 聯盟組織與埠號配置</h2>
+          <button id="addOrgBtn" class="btn-chip" type="button">＋ 新增組織</button>
+        </div>
+        <div id="portAlert" class="alert alert-error hidden"></div>
+        <div class="org-table-wrap">
+          <table class="org-table">
+            <thead>
+              <tr>
+                <th>Org</th>
+                <th>MSP</th>
+                <th>Role Slot</th>
+                <th>Peer</th>
+                <th>Couch</th>
+                <th>HTTPS</th>
+                <th>Int.</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="orgTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel export-panel">
+        <div class="export-actions">
+          <button id="exportBtn" class="btn-primary" type="button">⬇ 匯出組裝包（consortium.yaml）</button>
+          <button id="copyYamlBtn" class="btn-secondary" type="button">複製 YAML</button>
+        </div>
+
+        <div class="cli-box">
+          <div class="cli-label">一鍵組裝指令（下載 consortium.yaml 後執行）：</div>
+          <div class="cli-row">
+            <code id="cliCommand">node cli/assemble.mjs --config consortium.yaml --out dist/used-car-consortium</code>
+            <button id="copyCliBtn" class="btn-chip" type="button">複製</button>
+          </div>
+        </div>
+
+        <details class="yaml-preview">
+          <summary>檢視即時產生的 consortium.yaml</summary>
+          <pre id="yamlPreview"></pre>
+        </details>
+      </div>
+    </aside>
+  </main>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

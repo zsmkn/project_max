@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://caf-26m.local/schemas/consortium.schema.json",
+  "title": "CAF-26M Consortium Assembly Manifest",
+  "description": "CAF-26M 聯盟裝配清單（consortium.yaml）規格，供 caf26m assemble 讀取與產出專案骨架。",
+  "type": "object",
+  "required": [
+    "framework",
+    "schemaVersion",
+    "project",
+    "fabric",
+    "security",
+    "organizations",
+    "modules"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "framework": {
+      "type": "string",
+      "const": "CAF-26M"
+    },
+    "schemaVersion": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "project": {
+      "type": "object",
+      "required": ["name", "channelName", "domain"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*$"
+        },
+        "channelName": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "domain": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+(\\.[a-z0-9-]+)+$"
+        }
+      }
+    },
+    "fabric": {
+      "type": "object",
+      "required": ["version", "ordererNodes", "batchTimeout", "maxMessageCount", "stateDatabase"],
+      "additionalProperties": false,
+      "properties": {
+        "version": { "type": "string", "minLength": 1 },
+        "ordererNodes": { "type": "integer", "minimum": 1, "maximum": 11 },
+        "batchTimeout": { "type": "string", "pattern": "^\\d+(ms|s|m)$" },
+        "maxMessageCount": { "type": "integer", "minimum": 1 },
+        "stateDatabase": { "type": "string", "enum": ["couchdb", "goleveldb"] }
+      }
+    },
+    "security": {
+      "type": "object",
+      "required": ["pqcTlsGroup", "enforcePqcTls", "isolatedGateways"],
+      "additionalProperties": false,
+      "properties": {
+        "pqcTlsGroup": { "type": "string", "minLength": 1 },
+        "enforcePqcTls": { "type": "boolean" },
+        "isolatedGateways": { "type": "boolean" }
+      }
+    },
+    "organizations": {
+      "type": "array",
+      "minLength": 2,
+      "items": {
+        "type": "object",
+        "required": ["id", "mspId", "roleSlot", "peerPort", "couchdbPort", "httpsPort"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^[A-Z][A-Z0-9]{1,7}$" },
+          "mspId": { "type": "string", "pattern": "^[A-Z][A-Z0-9]{1,15}MSP$" },
+          "roleSlot": { "type": "string", "pattern": "^[a-z][a-z0-9_-]*$" },
+          "peerPort": { "type": "integer", "minimum": 1024, "maximum": 65535 },
+          "couchdbPort": { "type": "integer", "minimum": 1024, "maximum": 65535 },
+          "httpsPort": { "type": "integer", "minimum": 1024, "maximum": 65535 },
+          "internalHttpPort": { "type": "integer", "minimum": 1024, "maximum": 65535 }
+        }
+      }
+    },
+    "modules": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "version"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^mod-[a-z0-9]+(?:-[a-z0-9]+)*$" },
+          "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+          "configOverrides": {
+            "type": "object"
+          }
+        }
+      }
+    }
+  }
+}

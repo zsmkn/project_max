@@ -1,9 +1,7 @@
 package contract
 
 import (
-	"encoding/json"
-	"fmt"
-
+	"caf26m/core/pkg/pqcledger"
 	"github.com/hyperledger/fabric-contract-api-go/contractapi"
 )
 
@@ -12,7 +10,7 @@ import (
 // 因此同一筆交易內偵測到的異常以 Anomalies 欄位一併帶出，而不是各自發一個事件。
 const (
 	chaincodeEventVehicle = "VehicleEvent"
-	chaincodeEventPQCKey  = "PQCKeyEvent"
+	chaincodeEventPQCKey  = pqcledger.ChaincodeEventPQCKey
 )
 
 // VehicleEventAnomaly 是 VehicleEvent 內附帶的單筆異常摘要（BFR3、UC-01）。
@@ -60,16 +58,9 @@ func emitVehicleEvent(ctx contractapi.TransactionContextInterface, vehicle *Vehi
 // emitPQCKeyEvent 在公鑰登記、換鑰或強制重綁後發出 PQCKeyEvent，內容即稽核紀錄本身，
 // 讓車主能即時得知自己的金鑰被監理站強制重綁（plan_dApp.md §2）。
 func emitPQCKeyEvent(ctx contractapi.TransactionContextInterface, logEntry *PQCKeyLog) error {
-	return setJSONEvent(ctx, chaincodeEventPQCKey, logEntry)
+	return pqcledger.EmitPQCKeyEvent(ctx, logEntry)
 }
 
 func setJSONEvent(ctx contractapi.TransactionContextInterface, name string, payload interface{}) error {
-	data, err := json.Marshal(payload)
-	if err != nil {
-		return fmt.Errorf("序列化鏈碼事件 %s 失敗：%w", name, err)
-	}
-	if err := ctx.GetStub().SetEvent(name, data); err != nil {
-		return fmt.Errorf("設定鏈碼事件 %s 失敗：%w", name, err)
-	}
-	return nil
+	return pqcledger.SetJSONEvent(ctx, name, payload)
 }

@@ -1,13 +1,15 @@
 package contract
 
+import "caf26m/core/pkg/pqcledger"
+
 // CouchDB 文件類型標記，供 rich query 依 docType 篩選（VEH／EVT／PART／PQC 共用同一命名空間）。
 const (
 	docTypeVehicle = "vehicle"
 	docTypeEvent   = "event"
 	docTypePart    = "part"
-	docTypePQCKey  = "pqcKey"
+	docTypePQCKey  = pqcledger.DocTypePQCKey
 
-	docTypePQCKeyLog = "pqcKeyLog"
+	docTypePQCKeyLog = pqcledger.DocTypePQCKeyLog
 )
 
 // VehicleStatus 車輛狀態列舉。
@@ -91,43 +93,16 @@ type Event struct {
 	Description string `json:"description,omitempty" metadata:",optional"`
 }
 
-// PQCKey 儲存某個身分（組織成員或車主化名雜湊）登記的 Dilithium（ML-DSA）公鑰
-// （PQC:{identity}），對應 plan.md §3.1 RegisterPQCKey、BFR5、NFR1。
-// 鏈上只存公鑰，私鑰由使用者自己的瀏覽器錢包（plan_dApp.md D1）或 Gateway 託管錢包
-// （plan.md §7 #5，保留供 e2e 測試與展示備援）保管。
-// Version 從 1 起算，每次換鑰或強制重綁加 1；RegisteredAt 為目前這一版的登記時間。
-type PQCKey struct {
-	DocType      string `json:"docType"`
-	Identity     string `json:"identity"`
-	Algorithm    string `json:"algorithm"`
-	PublicKeyHex string `json:"publicKeyHex"`
-	RegisteredAt string `json:"registeredAt"`
-	Version      int    `json:"version"`
-}
-
-// PQCKeyAction 公鑰變更的類型，記錄於 PQCKeyLog 稽核紀錄與 PQCKeyEvent 鏈上事件。
-type PQCKeyAction string
+// PQCKey、PQCKeyAction、PQCKeyLog 由 core/pkg/pqcledger 提供型別別名以維持既有合約與測試完全相容。
+type PQCKey = pqcledger.PQCKey
+type PQCKeyAction = pqcledger.PQCKeyAction
+type PQCKeyLog = pqcledger.PQCKeyLog
 
 const (
-	PQCKeyActionRegister    PQCKeyAction = "REGISTER"
-	PQCKeyActionRotate      PQCKeyAction = "ROTATE"
-	PQCKeyActionForceRebind PQCKeyAction = "FORCE_REBIND"
+	PQCKeyActionRegister    = pqcledger.PQCKeyActionRegister
+	PQCKeyActionRotate      = pqcledger.PQCKeyActionRotate
+	PQCKeyActionForceRebind = pqcledger.PQCKeyActionForceRebind
 )
-
-// PQCKeyLog 公鑰變更稽核紀錄（PQCLOG:{identity}:{txTimestamp}:{txId}），plan_dApp.md §2
-// 要求強制重綁「寫入一筆事件留下紀錄」；一般登記與換鑰也一併記錄，方便追查。
-// 只存公鑰的 SHA-256 雜湊，完整公鑰以 PQC:{identity} 為準。
-type PQCKeyLog struct {
-	DocType       string       `json:"docType"`
-	Identity      string       `json:"identity"`
-	Action        PQCKeyAction `json:"action"`
-	Version       int          `json:"version"`
-	PublicKeyHash string       `json:"publicKeyHash"`
-	SubmittingOrg string       `json:"submittingOrg"`
-	Reason        string       `json:"reason,omitempty" metadata:",optional"`
-	TxID          string       `json:"txId"`
-	Timestamp     string       `json:"timestamp"`
-}
 
 // PartBinding 核心零件數位孿生綁定索引（PART:{零件雜湊}），對應 plan.md §3.2。
 // Released 為 true 時表示車輛已報廢、零件已合法釋出，允許回收後重新綁定至其他車輛

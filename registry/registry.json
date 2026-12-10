@@ -1,0 +1,78 @@
+{
+  "$schema": "../schemas/registry.schema.json",
+  "registryVersion": "1.0",
+  "framework": "CAF-26M",
+  "updatedAt": "2026-12-10T00:00:00Z",
+  "modules": [
+    {
+      "id": "mod-pqc-auth",
+      "name": "ML-DSA-65 鏈上驗章與 X25519MLKEM768 邊界加密",
+      "version": "1.0.0",
+      "tier": "official",
+      "category": "security",
+      "path": "modules/mod-pqc-auth",
+      "summary": "整合 NIST FIPS 204 鏈碼驗章、換鑰授權與 TLS 1.3 後量子混合金鑰交換。",
+      "tags": ["pqc", "ml-dsa-65", "ml-kem-768", "security"],
+      "requires": [],
+      "optional": [],
+      "conflicts": [],
+      "keyNamespaces": ["PQC:", "PQCLOG:"]
+    },
+    {
+      "id": "mod-sbe-governance",
+      "name": "主責＋見證差異化狀態背書引擎",
+      "version": "1.0.0",
+      "tier": "official",
+      "category": "governance",
+      "path": "modules/mod-sbe-governance",
+      "summary": "依事件類型動態指派 OutOf(1, ...) 見證組織背書策略，兼顧防竄改與容錯。",
+      "tags": ["endorsement", "sbe", "raft", "fault-tolerance"],
+      "requires": [],
+      "optional": [],
+      "conflicts": [],
+      "keyNamespaces": []
+    },
+    {
+      "id": "mod-sse-events",
+      "name": "鏈上事件即時推播（SetEvent + SSE）",
+      "version": "1.0.0",
+      "tier": "official",
+      "category": "integration",
+      "path": "modules/mod-sse-events",
+      "summary": "監聽鏈碼 SetEvent 並透過 Server-Sent Events 即時通知前端角色介面。",
+      "tags": ["sse", "events", "realtime"],
+      "requires": [],
+      "optional": [],
+      "conflicts": [],
+      "keyNamespaces": []
+    },
+    {
+      "id": "mod-vehicle-history",
+      "name": "二手車全生命週期履歷與誠信評分",
+      "version": "1.0.0",
+      "tier": "official",
+      "category": "domain",
+      "path": "modules/mod-vehicle-history",
+      "summary": "零件數位孿生雜湊綁定、跨機構履歷存證、純函式動態誠信評分與殘值估算。",
+      "tags": ["automotive", "digital-twin", "scoring"],
+      "requires": ["mod-pqc-auth", "mod-sbe-governance"],
+      "optional": ["mod-sse-events"],
+      "conflicts": [],
+      "keyNamespaces": ["VEH:", "EVT:", "PART:", "CLAIM:"]
+    },
+    {
+      "id": "mod-asset-audit",
+      "name": "通用高價資產存證範本（示範模組）",
+      "version": "1.0.0",
+      "tier": "official",
+      "category": "domain",
+      "path": "modules/mod-asset-audit",
+      "summary": "極簡多方見證資產登錄與稽核範本，驗證框架跨領域插拔能力（適用醫療器材、機具、產權）。",
+      "tags": ["template", "asset", "audit", "cross-domain"],
+      "requires": ["mod-pqc-auth", "mod-sbe-governance"],
+      "optional": ["mod-sse-events"],
+      "conflicts": [],
+      "keyNamespaces": ["AST:"]
+    }
+  ]
+}

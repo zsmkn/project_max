@@ -1,0 +1,24 @@
+{
+  "$schema": "../../schemas/module.schema.json",
+  "id": "mod-sbe-governance",
+  "name": "主責＋見證差異化狀態背書引擎",
+  "version": "1.0.0",
+  "tier": "official",
+  "category": "governance",
+  "description": "依事件類型動態指派 AND(主責組織, OutOf(1, 見證組織...)) 狀態背書策略（SBE），兼顧防竄改與節點離線容錯。",
+  "tags": [
+    "endorsement",
+    "sbe",
+    "raft",
+    "fault-tolerance"
+  ],
+  "requires": [],
+  "optional": [],
+  "conflicts": [],
+  "keyNamespaces": [],
+  "roles": [],
+  "integrity": {
+    "algorithm": "sha256",
+    "digest": "6114be34fb25cb8dd34e07811c42dd1c8a935d9ac3688cb99d5632eaae91ce4c"
+  }
+}

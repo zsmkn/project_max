@@ -1,3 +1,6 @@
+# caf26m/core v0.0.0 => ../../core
+## explicit; go 1.22.0
+caf26m/core/pkg/pqcledger
 # github.com/cloudflare/circl v1.6.3
 ## explicit; go 1.22.0
 github.com/cloudflare/circl/internal/sha3
@@ -209,3 +212,4 @@ google.golang.org/protobuf/types/known/timestamppb
 # gopkg.in/yaml.v3 v3.0.1
 ## explicit
 gopkg.in/yaml.v3
+# caf26m/core => ../../core

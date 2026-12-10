@@ -1,0 +1,62 @@
+{
+  "$schema": "../../schemas/module.schema.json",
+  "id": "mod-asset-audit",
+  "name": "通用高價資產存證範本（示範模組）",
+  "version": "1.0.0",
+  "tier": "official",
+  "category": "domain",
+  "description": "極簡多方見證資產登錄與稽核範本，驗證 CAF-26M 跨領域插拔能力（適用醫療器材、工業機具、產權存證）。",
+  "tags": [
+    "template",
+    "asset",
+    "audit",
+    "cross-domain"
+  ],
+  "requires": [
+    "mod-pqc-auth@^1.0.0",
+    "mod-sbe-governance@^1.0.0"
+  ],
+  "optional": [
+    "mod-sse-events@^1.0.0"
+  ],
+  "conflicts": [],
+  "keyNamespaces": [
+    "AST:"
+  ],
+  "roles": [
+    {
+      "slot": "authority",
+      "label": "主管機關",
+      "required": true,
+      "defaultOrg": "AUTH"
+    },
+    {
+      "slot": "custodian",
+      "label": "資產保管單位",
+      "required": true,
+      "defaultOrg": "CUST"
+    },
+    {
+      "slot": "auditor",
+      "label": "第三方稽核機構",
+      "required": true,
+      "defaultOrg": "AUD"
+    }
+  ],
+  "chaincode": {
+    "goPackage": "modules/mod-asset-audit/contract",
+    "goModule": "caf26m/modules/mod-asset-audit",
+    "contractStruct": "AssetAuditModule",
+    "functions": [
+      "RegisterAsset",
+      "LogAudit",
+      "GetAsset",
+      "RegisterPQCKey",
+      "GetPQCKey"
+    ]
+  },
+  "integrity": {
+    "algorithm": "sha256",
+    "digest": "ea8a910a2fa2c9b02a91a0a6391accf77bccf234ad8386cf58a9c554b885a2e7"
+  }
+}

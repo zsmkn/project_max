@@ -1,0 +1,23 @@
+{
+  "$schema": "../../schemas/module.schema.json",
+  "id": "mod-sse-events",
+  "name": "鏈上事件即時推播（SetEvent + SSE）",
+  "version": "1.0.0",
+  "tier": "official",
+  "category": "integration",
+  "description": "透過鏈碼 SetEvent 發出結構化 JSON 摘要事件，由 Gateway 訂閱並以 Server-Sent Events（SSE）即時通知前端角色介面。",
+  "tags": [
+    "sse",
+    "events",
+    "realtime"
+  ],
+  "requires": [],
+  "optional": [],
+  "conflicts": [],
+  "keyNamespaces": [],
+  "roles": [],
+  "integrity": {
+    "algorithm": "sha256",
+    "digest": "0cfebd1c729daef394e075659e51dd09542293c88660bd815751b422687ecadb"
+  }
+}

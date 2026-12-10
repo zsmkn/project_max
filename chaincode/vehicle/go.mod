@@ -10,6 +10,7 @@ module vehiclenet.tw/chaincode/vehicle
 go 1.22.0
 
 require (
+	caf26m/core v0.0.0
 	github.com/cloudflare/circl v1.6.3
 	github.com/golang/protobuf v1.5.3
 	github.com/hyperledger/fabric-chaincode-go v0.0.0-20230731094759-d626e9ab09b9
@@ -17,6 +18,8 @@ require (
 	github.com/hyperledger/fabric-protos-go v0.3.0
 	github.com/stretchr/testify v1.8.4
 )
+
+replace caf26m/core => ../../core
 
 require (
 	github.com/davecgh/go-spew v1.1.1 // indirect

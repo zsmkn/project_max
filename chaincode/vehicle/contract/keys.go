@@ -1,7 +1,11 @@
 // Package contract 實作車輛履歷智慧合約（plan.md §3.1）。
 package contract
 
-import "fmt"
+import (
+	"fmt"
+
+	"caf26m/core/pkg/pqcledger"
+)
 
 // 狀態鍵前綴。集中定義於此檔案，避免各處拼字串（CLAUDE.md 編程風格）。
 const (
@@ -9,8 +13,8 @@ const (
 	eventKeyPrefix   = "EVT:"
 	partKeyPrefix    = "PART:"
 	claimKeyPrefix   = "CLAIM:"
-	pqcKeyPrefix     = "PQC:"
-	pqcKeyLogPrefix  = "PQCLOG:"
+	pqcKeyPrefix     = pqcledger.PQCKeyPrefix
+	pqcKeyLogPrefix  = pqcledger.PQCKeyLogPrefix
 )
 
 // VehicleKey 回傳車輛主檔的狀態鍵（plan.md §3.2）。
@@ -30,12 +34,12 @@ func ClaimKey(claimID string) string {
 
 // PQCKeyKey 回傳某身分（組織成員或車主化名雜湊）登記的 Dilithium 公鑰狀態鍵。
 func PQCKeyKey(identity string) string {
-	return pqcKeyPrefix + identity
+	return pqcledger.PQCKeyKey(identity)
 }
 
 // PQCKeyLogKey 回傳公鑰變更稽核紀錄的狀態鍵，格式與 EventKey 相同，鍵序即時間序。
 func PQCKeyLogKey(identity string, txTimestampNanos int64, txID string) string {
-	return fmt.Sprintf("%s%s:%020d:%s", pqcKeyLogPrefix, identity, txTimestampNanos, txID)
+	return pqcledger.PQCKeyLogKey(identity, txTimestampNanos, txID)
 }
 
 // EventKey 回傳單筆生命週期事件的狀態鍵。txTimestampNanos 取自
