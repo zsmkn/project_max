@@ -20,11 +20,23 @@
         <nav class="nav-links" aria-label="主要導覽">
           <a class="nav-pill active" href="./index.html">🧩 模組工作坊</a>
           <a class="nav-pill" href="./guide.html">📖 使用說明</a>
+          <a class="nav-pill" href="./dev.html">🛠️ 開發者文件</a>
         </nav>
         <span id="registryMeta" class="meta-pill">載入市集中...</span>
       </div>
     </div>
   </header>
+
+  <!-- 本機啟動器狀態列（僅在透過 launch.bat / node cli/launcher.mjs 執行時自動顯示） -->
+  <section id="launcherBanner" class="launcher-banner hidden">
+    <div class="launcher-banner-inner">
+      <div class="launcher-status-left">
+        <span class="badge badge-official">⚡ 本機啟動器模式（CurseForge Local Mode）</span>
+        <div id="envChecks" class="env-checks">偵測本機環境中...</div>
+      </div>
+      <button id="refreshLauncherBtn" class="btn-chip" type="button">↻ 重新檢查環境</button>
+    </div>
+  </section>
 
   <main class="workspace">
     <!-- 左欄：模組市集瀏覽區 -->
@@ -55,6 +67,7 @@
             <button id="presetUsedCar" class="btn-chip active" type="button">🚗 二手車 5 組織</button>
             <button id="presetAssetAudit" class="btn-chip" type="button">🏥 資產稽核 3 組織</button>
             <button id="presetHoyoHub" class="btn-chip" type="button">🎮 HoYo Hub 4 組織</button>
+            <button id="presetCustom" class="btn-chip" type="button">✨ 從零自訂</button>
           </div>
         </div>
 
@@ -81,7 +94,10 @@
       <div class="panel">
         <div class="panel-header">
           <h2>2. 已勾選模組（<span id="selectedCount">0</span>）</h2>
-          <span id="namespaceSummary" class="ns-summary">鍵前綴：-</span>
+          <div class="preset-btns">
+            <span id="namespaceSummary" class="ns-summary">鍵前綴：-</span>
+            <button id="clearModulesBtn" class="btn-chip" type="button" title="清空已勾選模組">清空</button>
+          </div>
         </div>
         <div id="selectedList" class="selected-pills"></div>
       </div>
@@ -113,12 +129,18 @@
 
       <div class="panel export-panel">
         <div class="export-actions">
+          <button id="localAssembleBtn" class="btn-launcher hidden" type="button">🚀 本機一鍵組裝並編譯</button>
           <button id="exportBtn" class="btn-primary" type="button">⬇ 匯出組裝包（consortium.yaml）</button>
           <button id="copyYamlBtn" class="btn-secondary" type="button">複製 YAML</button>
         </div>
 
+        <div id="launcherLogWrap" class="launcher-log-wrap hidden">
+          <div class="cli-label">本機啟動器執行輸出：</div>
+          <pre id="launcherLog" class="launcher-log"></pre>
+        </div>
+
         <div class="cli-box">
-          <div class="cli-label">一鍵組裝指令（下載 consortium.yaml 後執行）：</div>
+          <div class="cli-label">CLI 組裝指令（或雙擊專案根目錄 <code>launch.bat</code> 開啟本機啟動器）：</div>
           <div class="cli-row">
             <code id="cliCommand">node cli/assemble.mjs --config consortium.yaml --out dist/used-car-consortium</code>
             <button id="copyCliBtn" class="btn-chip" type="button">複製</button>
@@ -129,6 +151,15 @@
           <summary>檢視即時產生的 consortium.yaml</summary>
           <pre id="yamlPreview"></pre>
         </details>
+      </div>
+
+      <!-- 本機已組裝實例管理面板（僅本機啟動器模式顯示） -->
+      <div id="instancesPanel" class="panel hidden">
+        <div class="panel-header">
+          <h2>4. 本機實例管理（<code>dist/</code>）</h2>
+          <button id="refreshInstancesBtn" class="btn-chip" type="button">↻ 重新整理</button>
+        </div>
+        <div id="instancesList" class="instances-list"></div>
       </div>
     </aside>
   </main>

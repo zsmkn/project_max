@@ -17,7 +17,8 @@
     "mod-pqc-auth@^1.0.0"
   ],
   "conflicts": [
-    "mod-ecdsa-legacy-compat"
+    "mod-ecdsa-legacy-compat",
+    "mod-pqc-hybrid-sig"
   ],
   "keyNamespaces": [
     "PQC87:"
@@ -25,6 +26,6 @@
   "roles": [],
   "integrity": {
     "algorithm": "sha256",
-    "digest": "d5ff6f793c7e902842785bae3416df58eae03e5057f196055644c958febb0b57"
+    "digest": "470664c31538f5fbed9660ce65f8b43810ca4f3d93c98cab153b7f8afbc64d19"
   }
 }

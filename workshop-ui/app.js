@@ -48,6 +48,19 @@ const PRESETS = {
       { id: 'CREATOR', mspId: 'CREATORMSP', roleSlot: 'gallery', peerPort: 10051, couchdbPort: 8984, httpsPort: 8444, internalHttpPort: '' },
     ],
   },
+  custom: {
+    project: {
+      name: 'my-custom-consortium',
+      channelName: 'mainchannel',
+      domain: 'myconsortium.local',
+      pqcTlsGroup: 'X25519MLKEM768',
+    },
+    modules: [],
+    organizations: [
+      { id: 'ORG1', mspId: 'ORG1MSP', roleSlot: 'authority', peerPort: 7051, couchdbPort: 5984, httpsPort: 8441, internalHttpPort: 8081 },
+      { id: 'ORG2', mspId: 'ORG2MSP', roleSlot: 'member', peerPort: 8051, couchdbPort: 6984, httpsPort: 8442, internalHttpPort: '' },
+    ],
+  },
 };
 
 const CATEGORY_LABELS = {
@@ -76,6 +89,17 @@ const els = {
   presetUsedCar: document.getElementById('presetUsedCar'),
   presetAssetAudit: document.getElementById('presetAssetAudit'),
   presetHoyoHub: document.getElementById('presetHoyoHub'),
+  presetCustom: document.getElementById('presetCustom'),
+  clearModulesBtn: document.getElementById('clearModulesBtn'),
+  launcherBanner: document.getElementById('launcherBanner'),
+  envChecks: document.getElementById('envChecks'),
+  refreshLauncherBtn: document.getElementById('refreshLauncherBtn'),
+  localAssembleBtn: document.getElementById('localAssembleBtn'),
+  launcherLogWrap: document.getElementById('launcherLogWrap'),
+  launcherLog: document.getElementById('launcherLog'),
+  instancesPanel: document.getElementById('instancesPanel'),
+  instancesList: document.getElementById('instancesList'),
+  refreshInstancesBtn: document.getElementById('refreshInstancesBtn'),
   projectName: document.getElementById('projectName'),
   channelName: document.getElementById('channelName'),
   projectDomain: document.getElementById('projectDomain'),
@@ -165,6 +189,7 @@ function applyPreset(key) {
   els.presetUsedCar.classList.toggle('active', key === 'usedCar');
   els.presetAssetAudit.classList.toggle('active', key === 'assetAudit');
   els.presetHoyoHub.classList.toggle('active', key === 'hoyoHub');
+  els.presetCustom.classList.toggle('active', key === 'custom');
 
   els.projectName.value = preset.project.name;
   els.channelName.value = preset.project.channelName;
@@ -466,6 +491,14 @@ async function init() {
   els.presetUsedCar.addEventListener('click', () => applyPreset('usedCar'));
   els.presetAssetAudit.addEventListener('click', () => applyPreset('assetAudit'));
   els.presetHoyoHub.addEventListener('click', () => applyPreset('hoyoHub'));
+  els.presetCustom.addEventListener('click', () => applyPreset('custom'));
+  els.clearModulesBtn?.addEventListener('click', () => {
+    state.selectedIds.clear();
+    renderAll();
+  });
+
+  // 自動偵測是否透過本機啟動器（launch.bat / node cli/launcher.mjs）開啟
+  initLocalLauncher();
 
   [els.projectName, els.channelName, els.projectDomain, els.pqcTlsGroup].forEach((input) => {
     input.addEventListener('input', renderYamlOutput);
@@ -497,6 +530,120 @@ async function init() {
     els.copyCliBtn.textContent = '✓ 已複製';
     setTimeout(() => { els.copyCliBtn.textContent = '複製'; }, 1500);
   });
+}
+
+async function initLocalLauncher() {
+  try {
+    const res = await fetch('/api/health');
+    if (!res.ok) return;
+    const data = await res.json();
+    if (!data || data.mode !== 'caf26m-local-launcher') return;
+
+    els.launcherBanner?.classList.remove('hidden');
+    els.localAssembleBtn?.classList.remove('hidden');
+    els.instancesPanel?.classList.remove('hidden');
+
+    renderEnvChecks(data.env);
+    await loadInstances();
+
+    els.refreshLauncherBtn?.addEventListener('click', async () => {
+      els.envChecks.textContent = '重新偵測中...';
+      const r = await fetch('/api/health');
+      if (r.ok) renderEnvChecks((await r.json()).env);
+    });
+
+    els.refreshInstancesBtn?.addEventListener('click', loadInstances);
+    els.localAssembleBtn?.addEventListener('click', runLocalAssemble);
+  } catch {
+    // 純靜態模式（如 GitHub Pages），靜默維持純前端匯出模式
+  }
+}
+
+function renderEnvChecks(env) {
+  if (!els.envChecks || !env) return;
+  const items = [
+    { label: `Node ${env.node || '未知'}`, ok: Boolean(env.node) },
+    { label: env.go ? `Go ${env.go}` : 'Go 未偵測（可選）', ok: Boolean(env.go) },
+    { label: env.docker ? `Docker ${env.docker}` : 'Docker 未啟動（可選）', ok: Boolean(env.docker) },
+  ];
+  els.envChecks.innerHTML = items
+    .map((it) => `<span class="env-pill ${it.ok ? 'ok' : 'warn'}">${it.ok ? '●' : '○'} ${it.label}</span>`)
+    .join('');
+}
+
+async function runLocalAssemble() {
+  const collisions = validatePorts();
+  if (collisions.length > 0) {
+    alert(`請先修正埠號設定錯誤：\n${collisions.join('\n')}`);
+    return;
+  }
+  els.localAssembleBtn.disabled = true;
+  els.localAssembleBtn.textContent = '⏳ 組裝與編譯中...';
+  els.launcherLogWrap?.classList.remove('hidden');
+  els.launcherLog.textContent = '正在呼叫 caf26m 裝配器並執行 go build 驗證...\n';
+
+  try {
+    const res = await fetch('/api/assemble', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ yaml: buildConsortiumYaml(), runBuild: true }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      els.launcherLog.textContent += `\n❌ 失敗：${data.error || '未知錯誤'}`;
+    } else {
+      els.launcherLog.textContent = data.logs || `✅ 裝配完成：${data.outDir}`;
+      await loadInstances();
+    }
+  } catch (err) {
+    els.launcherLog.textContent += `\n❌ 連線失敗：${err.message}`;
+  } finally {
+    els.localAssembleBtn.disabled = false;
+    els.localAssembleBtn.textContent = '🚀 本機一鍵組裝並編譯';
+  }
+}
+
+async function loadInstances() {
+  if (!els.instancesList) return;
+  try {
+    const res = await fetch('/api/instances');
+    if (!res.ok) return;
+    const { instances } = await res.json();
+    if (!instances || instances.length === 0) {
+      els.instancesList.innerHTML = '<div class="instance-meta">尚無本機實例，請點擊上方「🚀 本機一鍵組裝並編譯」建立第一個實例。</div>';
+      return;
+    }
+    els.instancesList.innerHTML = '';
+    for (const inst of instances) {
+      const row = document.createElement('div');
+      row.className = 'instance-item';
+      row.innerHTML = `
+        <div class="instance-info">
+          <strong>${inst.name}</strong>
+          <div class="instance-meta">${inst.orgCount} 組織 · ${inst.moduleCount} 模組 · Channel: ${inst.channelName}</div>
+        </div>
+        <div class="instance-actions">
+          <button class="btn-chip" data-build="${inst.name}">🔨 編譯檢查</button>
+          <button class="btn-chip" data-del-inst="${inst.name}">🗑 移除</button>
+        </div>
+      `;
+      row.querySelector('[data-build]').addEventListener('click', async () => {
+        els.launcherLogWrap?.classList.remove('hidden');
+        els.launcherLog.textContent = `正在對實例 ${inst.name} 執行 go build ./... ...\n`;
+        const r = await fetch(`/api/instances/${encodeURIComponent(inst.name)}/build`, { method: 'POST' });
+        const d = await r.json();
+        els.launcherLog.textContent += r.ok ? `✅ 編譯通過（${d.elapsedMs} ms）\n${d.output || ''}` : `❌ 編譯失敗：\n${d.error}`;
+      });
+      row.querySelector('[data-del-inst]').addEventListener('click', async () => {
+        if (!confirm(`確定要刪除本機實例 dist/${inst.name} 嗎？`)) return;
+        await fetch(`/api/instances/${encodeURIComponent(inst.name)}`, { method: 'DELETE' });
+        await loadInstances();
+      });
+      els.instancesList.appendChild(row);
+    }
+  } catch {
+    // ignore
+  }
 }
 
 init();

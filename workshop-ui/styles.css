@@ -511,7 +511,7 @@ body {
 
 .org-table input {
   width: 100%;
-  min-width: 52px;
+  min-width: 70px;
   padding: 5px 7px;
   border-radius: 6px;
   border: 1px solid var(--border);
@@ -527,7 +527,8 @@ body {
 }
 
 .org-table input.num {
-  width: 62px;
+  width: 68px;
+  min-width: 68px;
 }
 
 .del-org-btn {
@@ -959,4 +960,138 @@ body {
   margin-top: 8px;
   display: flex;
   justify-content: flex-end;
+}
+
+/* 本機啟動器（CurseForge Local Mode）樣式 */
+.launcher-banner {
+  background: linear-gradient(90deg, #eef7f5 0%, #eef0ff 100%);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 28px;
+}
+
+.launcher-banner-inner {
+  max-width: 1440px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.launcher-status-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.env-checks {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 0.8rem;
+}
+
+.env-pill {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.76rem;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.env-pill.ok {
+  color: var(--sage);
+  background: var(--sage-soft);
+  border-color: rgba(15, 118, 110, 0.2);
+}
+
+.env-pill.warn {
+  color: var(--amber);
+  background: var(--amber-soft);
+  border-color: rgba(180, 83, 9, 0.2);
+}
+
+.btn-launcher {
+  flex: 1;
+  background: linear-gradient(135deg, #0f766e 0%, #14b8a6 100%);
+  color: #ffffff;
+  border: none;
+  border-radius: 12px;
+  padding: 11px 16px;
+  font-weight: 600;
+  font-size: 0.92rem;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(15, 118, 110, 0.24);
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.btn-launcher:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.04);
+}
+
+.btn-launcher:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.export-actions {
+  flex-wrap: wrap;
+}
+
+.launcher-log-wrap {
+  margin-bottom: 12px;
+}
+
+.launcher-log {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #1e293b;
+  color: #e2e8f0;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 0.76rem;
+  max-height: 200px;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.instances-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.instance-item {
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.instance-info strong {
+  display: block;
+  font-size: 0.9rem;
+  color: var(--text);
+}
+
+.instance-meta {
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+.instance-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
 }

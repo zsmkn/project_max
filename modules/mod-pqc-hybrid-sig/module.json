@@ -17,13 +17,15 @@
     "mod-pqc-auth@^1.0.0"
   ],
   "optional": [],
-  "conflicts": [],
+  "conflicts": [
+    "mod-pqc-mldsa87"
+  ],
   "keyNamespaces": [
     "HYBSIG:"
   ],
   "roles": [],
   "integrity": {
     "algorithm": "sha256",
-    "digest": "48e3cf5b46aa9fad17a20067d809eaa7f74e506b712e722b94d992476915de70"
+    "digest": "ccdc7c1d687c1fdfe073188f2f1462d1c8ac7ed66a84cd5783e9f1a80d3c8ef9"
   }
 }

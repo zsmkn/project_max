@@ -45,7 +45,8 @@
         "mod-pqc-auth"
       ],
       "conflicts": [
-        "mod-ecdsa-legacy-compat"
+        "mod-ecdsa-legacy-compat",
+        "mod-pqc-hybrid-sig"
       ],
       "keyNamespaces": [
         "PQC87:"
@@ -94,7 +95,9 @@
         "mod-pqc-auth"
       ],
       "optional": [],
-      "conflicts": [],
+      "conflicts": [
+        "mod-pqc-mldsa87"
+      ],
       "keyNamespaces": [
         "HYBSIG:"
       ]
