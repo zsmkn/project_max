@@ -1,0 +1,27 @@
+{
+  "$schema": "../../schemas/module.schema.json",
+  "id": "mod-ui-org-portal",
+  "name": "多組織角色操作後台（動態表單產生器）",
+  "version": "1.0.0",
+  "tier": "official",
+  "category": "ui",
+  "description": "由 caf26m 裝配器動態產出 dist/<project>/web/ 內的多組織角色工作台：包含組織切換列、每個合約函式的結構化表單與 ML-DSA-65 簽章欄位。",
+  "tags": [
+    "ui",
+    "portal",
+    "forms",
+    "multi-org",
+    "html5"
+  ],
+  "requires": [],
+  "optional": [
+    "mod-ui-theme-soft@^1.0.0"
+  ],
+  "conflicts": [],
+  "keyNamespaces": [],
+  "roles": [],
+  "integrity": {
+    "algorithm": "sha256",
+    "digest": "328b749d3527105c466fa2ffcf0f334452fcfdbeb7fb319559f7054d84b57ddf"
+  }
+}

@@ -1,0 +1,461 @@
+{
+  "$schema": "../schemas/registry.schema.json",
+  "registryVersion": "1.0",
+  "framework": "CAF-26M",
+  "updatedAt": "2026-12-11T22:35:00Z",
+  "modules": [
+    {
+      "id": "mod-pqc-auth",
+      "name": "ML-DSA-65 鏈上驗章與 X25519MLKEM768 邊界加密",
+      "version": "1.0.0",
+      "tier": "official",
+      "category": "security",
+      "path": "modules/mod-pqc-auth",
+      "summary": "整合 NIST FIPS 204 鏈碼驗章、換鑰授權與 TLS 1.3 後量子混合金鑰交換。",
+      "tags": [
+        "pqc",
+        "ml-dsa-65",
+        "ml-kem-768",
+        "security"
+      ],
+      "requires": [],
+      "optional": [],
+      "conflicts": [],
+      "keyNamespaces": [
+        "PQC:",
+        "PQCLOG:"
+      ]
+    },
+    {
+      "id": "mod-pqc-mldsa87",
+      "name": "ML-DSA-87 最高等級後量子簽章（NIST Level 5）",
+      "version": "1.0.0",
+      "tier": "official",
+      "category": "security",
+      "path": "modules/mod-pqc-mldsa87",
+      "summary": "採用 NIST FIPS 204 Level 5（ML-DSA-87）高強度驗章，適用國防、金融與 20 年以上超長期存證。",
+      "tags": [
+        "pqc",
+        "ml-dsa-87",
+        "nist-level-5",
+        "high-security"
+      ],
+      "requires": [],
+      "optional": [
+        "mod-pqc-auth"
+      ],
+      "conflicts": [
+        "mod-ecdsa-legacy-compat"
+      ],
+      "keyNamespaces": [
+        "PQC87:"
+      ]
+    },
+    {
+      "id": "mod-ecdsa-legacy-compat",
+      "name": "ECDSA P-256 傳統相容與基準對照組",
+      "version": "1.0.0",
+      "tier": "official",
+      "category": "security",
+      "path": "modules/mod-ecdsa-legacy-compat",
+      "summary": "保留標準橢圓曲線驗章路徑，供舊版客戶端過渡與論文效能微基準（vs ML-DSA-65）對照使用。",
+      "tags": [
+        "ecdsa",
+        "p-256",
+        "legacy",
+        "benchmark"
+      ],
+      "requires": [],
+      "optional": [],
+      "conflicts": [
+        "mod-pqc-mldsa87"
+      ],
+      "keyNamespaces": [
+        "ECDSA:"
+      ]
+    },
+    {
+      "id": "mod-zk-salted-commit",
+      "name": "零知識加鹽雜湊承諾與隱私欄位遮罩",
+      "version": "1.0.0",
+      "tier": "official",
+      "category": "security",
+      "path": "modules/mod-zk-salted-commit",
+      "summary": "以 Salted SHA-256 承諾隱藏車主個資、病歷或交易金額，僅於查核時揭露原像驗證真偽。",
+      "tags": [
+        "privacy",
+        "zk-commitment",
+        "gdpr",
+        "masking"
+      ],
+      "requires": [],
+      "optional": [],
+      "conflicts": [],
+      "keyNamespaces": [
+        "ZKCMT:"
+      ]
+    },
+    {
+      "id": "mod-mtls-strict-pinning",
+      "name": "雙向 mTLS 憑證釘選與短效自動輪換",
+      "version": "1.0.0",
+      "tier": "official",
+      "category": "security",
+      "path": "modules/mod-mtls-strict-pinning",
+      "summary": "強制 Gateway 與 Peer 間啟用 mTLS 憑證指紋釘選與短效憑證輪換，防範中間人與憑證外洩。",
+      "tags": [
+        "mtls",
+        "tls-1.3",
+        "cert-pinning",
+        "zero-trust"
+      ],
+      "requires": [],
+      "optional": [
+        "mod-pqc-auth"
+      ],
+      "conflicts": [],
+      "keyNamespaces": [
+        "MTLS:"
+      ]
+    },
+    {
+      "id": "mod-sbe-governance",
+      "name": "主責＋見證差異化狀態背書引擎",
+      "version": "1.0.0",
+      "tier": "official",
+      "category": "governance",
+      "path": "modules/mod-sbe-governance",
+      "summary": "依事件類型動態指派 OutOf(1, ...) 見證組織背書策略，兼顧防竄改與容錯。",
+      "tags": [
+        "endorsement",
+        "sbe",
+        "raft",
+        "fault-tolerance"
+      ],
+      "requires": [],
+      "optional": [],
+      "conflicts": [],
+      "keyNamespaces": []
+    },
+    {
+      "id": "mod-gov-unanimous",
+      "name": "全體一致同意背書引擎（All-Org Unanimous）",
+      "version": "1.0.0",
+      "tier": "official",
+      "category": "governance",
+      "path": "modules/mod-gov-unanimous",
+      "summary": "強制所有聯盟組織同時背書通過（AND-all），適用重大資產註銷、鏈碼升級與最高共識場景。",
+      "tags": [
+        "endorsement",
+        "unanimous",
+        "consensus",
+        "high-assurance"
+      ],
+      "requires": [],
+      "optional": [],
+      "conflicts": [
+        "mod-gov-majority"
+      ],
+      "keyNamespaces": []
+    },
+    {
+      "id": "mod-gov-majority",
+      "name": "多數決背書引擎（Majority Quorum >50%）",
+      "version": "1.0.0",
+      "tier": "official",
+      "category": "governance",
+      "path": "modules/mod-gov-majority",
+      "summary": "動態計算過半數組織門檻（floor(N/2)+1）進行背書，兼顧大型聯盟高可用性與去中心化共識。",
+      "tags": [
+        "endorsement",
+        "majority",
+        "quorum",
+        "fault-tolerance"
+      ],
+      "requires": [],
+      "optional": [],
+      "conflicts": [
+        "mod-gov-unanimous"
+      ],
+      "keyNamespaces": []
+    },
+    {
+      "id": "mod-gov-circuit-breaker",
+      "name": "緊急熔斷與唯讀凍結機制（Circuit Breaker）",
+      "version": "1.0.0",
+      "tier": "official",
+      "category": "governance",
+      "path": "modules/mod-gov-circuit-breaker",
+      "summary": "偵測異常攻擊或節點遭入侵時，由治理組織一鍵切換為唯讀凍結狀態，即時止損。",
+      "tags": [
+        "circuit-breaker",
+        "emergency-stop",
+        "incident-response"
+      ],
+      "requires": [],
+      "optional": [
+        "mod-sse-events"
+      ],
+      "conflicts": [],
+      "keyNamespaces": [
+        "CBRK:"
+      ]
+    },
+    {
+      "id": "mod-vehicle-history",
+      "name": "二手車全生命週期履歷與誠信評分",
+      "version": "1.0.0",
+      "tier": "official",
+      "category": "domain",
+      "path": "modules/mod-vehicle-history",
+      "summary": "零件數位孿生雜湊綁定、跨機構履歷存證、純函式動態誠信評分與殘值估算。",
+      "tags": [
+        "automotive",
+        "digital-twin",
+        "scoring"
+      ],
+      "requires": [
+        "mod-pqc-auth",
+        "mod-sbe-governance"
+      ],
+      "optional": [
+        "mod-sse-events"
+      ],
+      "conflicts": [],
+      "keyNamespaces": [
+        "VEH:",
+        "EVT:",
+        "PART:",
+        "CLAIM:"
+      ]
+    },
+    {
+      "id": "mod-asset-audit",
+      "name": "通用高價資產存證範本（示範模組）",
+      "version": "1.0.0",
+      "tier": "official",
+      "category": "domain",
+      "path": "modules/mod-asset-audit",
+      "summary": "極簡多方見證資產登錄與稽核範本，驗證框架跨領域插拔能力（適用醫療器材、機具、產權）。",
+      "tags": [
+        "template",
+        "asset",
+        "audit",
+        "cross-domain"
+      ],
+      "requires": [
+        "mod-pqc-auth",
+        "mod-sbe-governance"
+      ],
+      "optional": [
+        "mod-sse-events"
+      ],
+      "conflicts": [],
+      "keyNamespaces": [
+        "AST:"
+      ]
+    },
+    {
+      "id": "mod-hoyo-attestation",
+      "name": "HoYo Hub 玩家戰績與 2.5D 二創鏈上存證",
+      "version": "1.0.0",
+      "tier": "official",
+      "category": "domain",
+      "path": "modules/mod-hoyo-attestation",
+      "summary": "結合 HoYo Proxy Hub（絕區零／原神／星穹鐵道），提供抽卡統計見證、ML-DSA-65 裝備評分防偽存證與 2.5D 立繪原創存證。",
+      "tags": [
+        "gaming",
+        "hoyo-hub",
+        "gacha",
+        "leaderboard",
+        "artwork",
+        "discord-bot"
+      ],
+      "requires": [
+        "mod-pqc-auth",
+        "mod-sbe-governance"
+      ],
+      "optional": [
+        "mod-sse-events"
+      ],
+      "conflicts": [],
+      "keyNamespaces": [
+        "HOYO:",
+        "GACHA:"
+      ]
+    },
+    {
+      "id": "mod-ui-org-portal",
+      "name": "多組織角色操作後台（動態表單產生器）",
+      "version": "1.0.0",
+      "tier": "official",
+      "category": "ui",
+      "path": "modules/mod-ui-org-portal",
+      "summary": "依 consortium.yaml 的組織、角色槽位與業務合約函式，自動生成可切換組織身分與送出交易的 HTML5 操作後台。",
+      "tags": [
+        "ui",
+        "portal",
+        "forms",
+        "multi-org",
+        "html5"
+      ],
+      "requires": [],
+      "optional": [
+        "mod-ui-theme-soft"
+      ],
+      "conflicts": [],
+      "keyNamespaces": []
+    },
+    {
+      "id": "mod-ui-audit-explorer",
+      "name": "公開查驗與防偽履歷時間軸介面",
+      "version": "1.0.0",
+      "tier": "official",
+      "category": "ui",
+      "path": "modules/mod-ui-audit-explorer",
+      "summary": "自動產出面向公眾／買家／稽核員的查驗頁，提供資產 ID 搜尋、時間軸履歷卡片與 ML-DSA-65 驗章狀態顯示。",
+      "tags": [
+        "ui",
+        "explorer",
+        "timeline",
+        "verification",
+        "public"
+      ],
+      "requires": [],
+      "optional": [
+        "mod-pqc-auth"
+      ],
+      "conflicts": [],
+      "keyNamespaces": []
+    },
+    {
+      "id": "mod-ui-live-monitor",
+      "name": "即時節點拓樸與 SSE 事件監控面板",
+      "version": "1.0.0",
+      "tier": "official",
+      "category": "ui",
+      "path": "modules/mod-ui-live-monitor",
+      "summary": "依組織數量與埠號自動繪製多組織 Peer／Gateway 拓樸卡、PQC TLS 狀態與即時 SSE 事件串流日誌。",
+      "tags": [
+        "ui",
+        "monitor",
+        "topology",
+        "sse",
+        "dashboard"
+      ],
+      "requires": [
+        "mod-sse-events"
+      ],
+      "optional": [
+        "mod-prometheus-metrics"
+      ],
+      "conflicts": [],
+      "keyNamespaces": []
+    },
+    {
+      "id": "mod-ui-theme-soft",
+      "name": "現代簡約柔和亮色主題（Soft Minimal Theme）",
+      "version": "1.0.0",
+      "tier": "official",
+      "category": "ui",
+      "path": "modules/mod-ui-theme-soft",
+      "summary": "為產出的 dist/<project>/web/ 套用霧白畫布、純白圓角卡片與低飽和靛藍點綴的現代簡約柔和風格。",
+      "tags": [
+        "ui",
+        "theme",
+        "minimal",
+        "light"
+      ],
+      "requires": [],
+      "optional": [],
+      "conflicts": [
+        "mod-ui-theme-dark"
+      ],
+      "keyNamespaces": []
+    },
+    {
+      "id": "mod-ui-theme-dark",
+      "name": "資安戰情深色主題（Cyber Ops Dark Theme）",
+      "version": "1.0.0",
+      "tier": "official",
+      "category": "ui",
+      "path": "modules/mod-ui-theme-dark",
+      "summary": "為產出的 dist/<project>/web/ 套用高對比深色戰情室風格，適合資安監控中心與大螢幕展示。",
+      "tags": [
+        "ui",
+        "theme",
+        "dark",
+        "cyber-ops"
+      ],
+      "requires": [],
+      "optional": [],
+      "conflicts": [
+        "mod-ui-theme-soft"
+      ],
+      "keyNamespaces": []
+    },
+    {
+      "id": "mod-sse-events",
+      "name": "鏈上事件即時推播（SetEvent + SSE）",
+      "version": "1.0.0",
+      "tier": "official",
+      "category": "integration",
+      "path": "modules/mod-sse-events",
+      "summary": "監聽鏈碼 SetEvent 並透過 Server-Sent Events 即時通知前端角色介面。",
+      "tags": [
+        "sse",
+        "events",
+        "realtime"
+      ],
+      "requires": [],
+      "optional": [],
+      "conflicts": [],
+      "keyNamespaces": []
+    },
+    {
+      "id": "mod-webhook-dispatcher",
+      "name": "事件驅動 Webhook 通知轉接器（Discord / Slack / LINE）",
+      "version": "1.0.0",
+      "tier": "official",
+      "category": "integration",
+      "path": "modules/mod-webhook-dispatcher",
+      "summary": "訂閱鏈上 SetEvent 並以 HMAC-SHA256 簽章即時推播至 Discord Bot、Slack 或企業系統。",
+      "tags": [
+        "webhook",
+        "discord",
+        "slack",
+        "line",
+        "hmac"
+      ],
+      "requires": [
+        "mod-sse-events"
+      ],
+      "optional": [],
+      "conflicts": [],
+      "keyNamespaces": [
+        "WHK:"
+      ]
+    },
+    {
+      "id": "mod-prometheus-metrics",
+      "name": "Prometheus + Grafana 可觀測性指標匯出",
+      "version": "1.0.0",
+      "tier": "official",
+      "category": "integration",
+      "path": "modules/mod-prometheus-metrics",
+      "summary": "自動匯出 Peer、Orderer、Gateway 延遲、TPS 與 ML-DSA-65 驗章耗時指標並附儀表板範本。",
+      "tags": [
+        "prometheus",
+        "grafana",
+        "observability",
+        "metrics"
+      ],
+      "requires": [],
+      "optional": [],
+      "conflicts": [],
+      "keyNamespaces": [
+        "METRICS:"
+      ]
+    }
+  ]
+}

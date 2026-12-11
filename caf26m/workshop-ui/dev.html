@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>開發者文件 | 集成聯盟框架・二六式・模組型（CAF-26M）</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-badge">CAF-26M</span>
+        <div>
+          <h1>集成聯盟框架・二六式・模組型</h1>
+          <p class="subtitle">模組開發者 API 與系統銜接規格（Modding SDK Reference）</p>
+        </div>
+      </div>
+      <nav class="nav-links" aria-label="主要導覽">
+        <a class="nav-pill" href="./index.html">🧩 模組工作坊</a>
+        <a class="nav-pill" href="./guide.html">📖 使用說明</a>
+        <a class="nav-pill active" href="./dev.html">🛠️ 開發者文件</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="guide-container">
+    <!-- Hero -->
+    <section class="guide-hero panel">
+      <span class="badge badge-cat-integration">CAF-26M Modding API v1.0 · Go 1.22 / Node.js 22</span>
+      <h2>給模組作者的系統銜接規格書</h2>
+      <p class="guide-lead">
+        如同 Minecraft Forge / Fabric 提供標準事件與登錄點讓模組作者掛載，<strong>CAF-26M</strong> 透過三層標準契約讓社群開發者只需專注於業務邏輯，就能直接沿用後量子驗章、差異化狀態背書與隔離式 Gateway：
+        <code>module.json</code>（宣告清單）＋ <code>pqcledger.LedgerModule</code>（Go 合約介面）＋ <strong>Gateway 執行期注入參數</strong>。
+      </p>
+    </section>
+
+    <!-- 1. Go 外掛介面契約 -->
+    <section class="guide-section panel">
+      <h2 class="section-title">1. Go 鏈碼外掛介面（<code>core/pkg/pqcledger/module.go</code>）</h2>
+      <p class="section-desc">所有業務領域模組（<code>category: "domain"</code>）只需實作以下 3 個方法，<code>caf26m</code> 裝配器就會在產生 <code>chaincode/main.go</code> 時自動完成註冊與命名空間防撞檢查：</p>
+      <pre class="dir-tree">package contract
+
+import (
+    "caf26m/core/pkg/pqcledger"
+    "github.com/hyperledger/fabric-contract-api-go/contractapi"
+)
+
+type MyDomainContract struct {
+    contractapi.Contract
+}
+
+// 1. 實作 pqcledger.LedgerModule 外掛介面
+type MyDomainModule struct{}
+
+func (m *MyDomainModule) ModuleID() string        { return "mod-my-domain" }
+func (m *MyDomainModule) KeyNamespaces() []string { return []string{"MYDOM:"} }
+func (m *MyDomainModule) Contract() contractapi.ContractInterface {
+    c := &amp;MyDomainContract{}
+    c.Name = "MyDomainContract" // 對應 Fabric 呼叫前綴 MyDomainContract:FunctionName
+    return c
+}
+
+// 2. 在合約函式內直接呼叫核心安全與治理 SDK
+func (c *MyDomainContract) WriteRecord(ctx contractapi.TransactionContextInterface, id, owner, sigHex string) error {
+    msg := []byte("WriteRecord|" + id)
+    if err := pqcledger.VerifyAuthorization(ctx, owner, msg, sigHex); err != nil {
+        return err // ML-DSA-65 驗章失敗一律拒絕
+    }
+    policy, err := pqcledger.RequiredWithWitness("ORG1MSP", "ORG2MSP")
+    if err != nil {
+        return err
+    }
+    if err := ctx.GetStub().PutState("MYDOM:"+id, []byte(`{"ok":true}`)); err != nil {
+        return err
+    }
+    if err := pqcledger.SetStateEndorsement(ctx, "MYDOM:"+id, policy); err != nil {
+        return err
+    }
+    return pqcledger.SetJSONEvent(ctx, "MyDomainEvent", map[string]string{"id": id})
+}</pre>
+    </section>
+
+    <!-- 2. 核心 SDK 函式表 -->
+    <section class="guide-section panel">
+      <h2 class="section-title">2. 核心底座 SDK 函式一覽（<code>caf26m/core/pkg/pqcledger</code>）</h2>
+      <div class="org-table-wrap">
+        <table class="guide-table">
+          <thead>
+            <tr>
+              <th>函式名稱</th>
+              <th>用途分類</th>
+              <th>說明與呼叫時機</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>RegisterPQCKey(ctx, id, pubHex, proofSig)</code></td>
+              <td><span class="badge badge-cat-security">PQC</span></td>
+              <td>首次登記驗證持有證明（PoP）；換鑰時驗證舊私鑰簽章與遞增版本號。</td>
+            </tr>
+            <tr>
+              <td><code>ForceRebindPQCKey(ctx, authMSP, id, pubHex, proof, reason)</code></td>
+              <td><span class="badge badge-cat-security">PQC</span></td>
+              <td>私鑰遺失時由指定治理組織強制重綁，自動寫入 <code>PQCLOG:</code> 與發出事件。</td>
+            </tr>
+            <tr>
+              <td><code>VerifyAuthorization(ctx, id, msg, sigHex)</code></td>
+              <td><span class="badge badge-cat-security">PQC</span></td>
+              <td>查詢鏈上 ML-DSA-65 公鑰並驗章；失敗直接回傳 error（不可降級忽略）。</td>
+            </tr>
+            <tr>
+              <td><code>VerifyMLDSA87Signature(pub, msg, sigHex)</code></td>
+              <td><span class="badge badge-cat-security">Level 5</span></td>
+              <td>NIST FIPS 204 Level 5（ML-DSA-87）高安全等級驗章（對應 <code>mod-pqc-mldsa87</code>）。</td>
+            </tr>
+            <tr>
+              <td><code>SaltedCommitment(val, salt) / VerifySaltedCommitment(...)</code></td>
+              <td><span class="badge badge-cat-security">隱私</span></td>
+              <td>加鹽 SHA-256 隱私承諾與常數時間比對（對應 <code>mod-zk-salted-commit</code>）。</td>
+            </tr>
+            <tr>
+              <td><code>RequiredWithWitness(reqMSP, witnessMSPs...)</code></td>
+              <td><span class="badge badge-cat-governance">SBE</span></td>
+              <td>產生 <code>AND(主責, OutOf(1, 見證...))</code> 狀態背書政策，兼顧防竄改與容錯。</td>
+            </tr>
+            <tr>
+              <td><code>MajorityPolicy(msps...) / UnanimousPolicy(msps...)</code></td>
+              <td><span class="badge badge-cat-governance">治理</span></td>
+              <td>產生過半多數決（<code>floor(N/2)+1</code>）或全體一致同意背書政策。</td>
+            </tr>
+            <tr>
+              <td><code>SetStateEndorsement(ctx, key, policy)</code></td>
+              <td><span class="badge badge-cat-governance">SBE</span></td>
+              <td>將背書政策位元組套用至特定世界狀態鍵。</td>
+            </tr>
+            <tr>
+              <td><code>RequireOrg(ctx, allowedMSPs...) / TxTimestamp(ctx)</code></td>
+              <td><span class="badge badge-cat-governance">權限</span></td>
+              <td>檢查呼叫者 MSP 組織身分；取得具決定性之 Fabric 交易時間戳。</td>
+            </tr>
+            <tr>
+              <td><code>SetJSONEvent(ctx, eventName, payload)</code></td>
+              <td><span class="badge badge-cat-integration">SSE</span></td>
+              <td>序列化並發出鏈碼事件，供 Gateway 訂閱後透過 SSE／Webhook 即時推播。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3. 加密與治理模組可疊加 vs 互斥說明 -->
+    <section class="guide-section panel">
+      <h2 class="section-title">3. 安全與治理模組的設計原則：哪些可疊加？哪些互斥？</h2>
+      <p class="section-desc">CAF-26M 採用<strong>縱深防禦（Defense in Depth）分層模型</strong>——不同安全層級的模組本來就可以同時運作，而同層互斥演算法則由 <code>conflicts</code> 強制阻擋：</p>
+      <div class="req-grid">
+        <div class="req-item">
+          <span class="badge badge-official">✅ 可合法疊加（不同安全層）</span>
+          <h4>傳輸層 ＋ 應用驗章 ＋ 隱私 ＋ 稽核</h4>
+          <p>例如同時啟用 <code>mod-pqc-auth</code>（ML-DSA-65 應用簽章）＋ <code>mod-mtls-strict-pinning</code>（傳輸 mTLS）＋ <code>mod-zk-salted-commit</code>（欄位遮罩）＋ <code>mod-audit-hash-chain</code>（雜湊稽核鏈），彼此負責不同層級、互不衝突。</p>
+        </div>
+        <div class="req-item">
+          <span class="badge badge-cat-domain">⛔ 強制互斥（同層相衝策略）</span>
+          <h4>自動鎖定互斥模組</h4>
+          <p>例如 <code>mod-pqc-mldsa87</code>（純 Level 5 後量子）與 <code>mod-ecdsa-legacy-compat</code>、<code>mod-pqc-hybrid-sig</code> 互斥；<code>mod-gov-unanimous</code>（全體一致）與 <code>mod-gov-majority</code>（過半多數決）互斥。</p>
+        </div>
+        <div class="req-item">
+          <span class="badge badge-cat-security">🗂️ 命名空間防撞保護</span>
+          <h4>編譯期＋執行期雙重把關</h4>
+          <p><code>cli/validate-registry.mjs</code>、<code>cli/assemble.mjs</code> 與 Go 執行期的 <code>pqcledger.BuildChaincode()</code> 三層皆會阻擋前綴重疊（例如 <code>VEH:</code> 與 <code>VEH:SUB:</code>）。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Gateway 執行期注入參數 -->
+    <section class="guide-section panel">
+      <h2 class="section-title">4. Gateway 執行期自動注入參數（Environment Variables）</h2>
+      <p class="section-desc">裝配器為每個組織產生獨立 Gateway 容器時，會自動注入以下標準環境變數，供你的 <code>gateway/routes.ts</code> 直接讀取：</p>
+      <div class="org-table-wrap">
+        <table class="guide-table">
+          <thead>
+            <tr>
+              <th>環境變數</th>
+              <th>範例值</th>
+              <th>說明</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>ORG_ID</code> / <code>MSP_ID</code></td>
+              <td><code>REG</code> / <code>REGMSP</code></td>
+              <td>當前隔離 Gateway 容器所屬之組織代號與 MSP 識別碼。</td>
+            </tr>
+            <tr>
+              <td><code>ROLE_SLOT</code></td>
+              <td><code>regulator</code> / <code>portal</code></td>
+              <td>角色槽位名稱，用於決定該容器開放哪些寫入端點。</td>
+            </tr>
+            <tr>
+              <td><code>CHANNEL_NAME</code></td>
+              <td><code>vehiclechannel</code></td>
+              <td>目標 Fabric Channel 名稱（由 <code>consortium.yaml</code> 驅動）。</td>
+            </tr>
+            <tr>
+              <td><code>PEER_ENDPOINT</code></td>
+              <td><code>peer0.reg.vehiclenet.tw:7051</code></td>
+              <td>對應組織的本組織 Peer gRPC 位址。</td>
+            </tr>
+            <tr>
+              <td><code>GATEWAY_TLS_ECDH_CURVE</code></td>
+              <td><code>X25519MLKEM768</code></td>
+              <td>TLS 1.3 後量子混合金鑰交換群組名稱。</td>
+            </tr>
+            <tr>
+              <td><code>HTTPS_PORT</code> / <code>INTERNAL_HTTP_PORT</code></td>
+              <td><code>8441</code> / <code>8081</code></td>
+              <td>對外 HTTPS 埠與僅綁定 <code>127.0.0.1</code> 的內部系統整合埠（<code>0</code> 表示停用）。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 5. 模組上架 PR 檢查清單 -->
+    <section class="guide-section panel">
+      <h2 class="section-title">5. 社群模組上架流程（GitHub PR Checklist）</h2>
+      <div class="steps-grid">
+        <article class="step-card panel">
+          <div class="step-num">1</div>
+          <h3>建立模組目錄與 <code>module.json</code></h3>
+          <p>於 <code>modules/mod-&lt;你的模組名&gt;/</code> 建立 <code>module.json</code>（需符合 <code>schemas/module.schema.json</code>），宣告唯一 <code>keyNamespaces</code> 與必填 <code>roles</code>。</p>
+        </article>
+        <article class="step-card panel">
+          <div class="step-num">2</div>
+          <h3>計算 SHA-256 並通過市集校驗</h3>
+          <p>將模組摘要加入 <code>registry/registry.json</code> 後，執行下列兩行指令確認全部綠燈：</p>
+          <div class="code-snippet">
+            <code>node caf26m/cli/hash-module.mjs --write &amp;&amp; node caf26m/cli/validate-registry.mjs</code>
+          </div>
+        </article>
+      </div>
+      <div class="guide-footer-cta">
+        <a class="btn-primary hero-link" href="./index.html">← 回到模組工作坊試組裝</a>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

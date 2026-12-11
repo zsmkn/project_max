@@ -19,7 +19,7 @@ require (
 	github.com/stretchr/testify v1.8.4
 )
 
-replace caf26m/core => ../../core
+replace caf26m/core => ../../caf26m/core
 
 require (
 	github.com/davecgh/go-spew v1.1.1 // indirect

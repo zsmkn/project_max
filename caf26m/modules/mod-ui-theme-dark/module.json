@@ -1,0 +1,26 @@
+{
+  "$schema": "../../schemas/module.schema.json",
+  "id": "mod-ui-theme-dark",
+  "name": "資安戰情深色主題（Cyber Ops Dark Theme）",
+  "version": "1.0.0",
+  "tier": "official",
+  "category": "ui",
+  "description": "控制裝配器產出之前端 CSS 設計系統（高對比深色風格），與現代簡約柔和亮色主題互斥。",
+  "tags": [
+    "ui",
+    "theme",
+    "dark",
+    "cyber-ops"
+  ],
+  "requires": [],
+  "optional": [],
+  "conflicts": [
+    "mod-ui-theme-soft"
+  ],
+  "keyNamespaces": [],
+  "roles": [],
+  "integrity": {
+    "algorithm": "sha256",
+    "digest": "3b7758919861d510390d1004a4cb1e60f4b58977dba631eabdf4cd28bbcfb639"
+  }
+}

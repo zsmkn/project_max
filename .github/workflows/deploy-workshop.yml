@@ -28,13 +28,13 @@ jobs:
           node-version: "22"
 
       - name: Validate CAF-26M Module Registry
-        run: node cli/validate-registry.mjs
+        run: node caf26m/cli/validate-registry.mjs
 
       - name: Assemble static GitHub Pages bundle
         run: |
           mkdir -p _site/registry
-          cp -r workshop-ui/* _site/
-          cp registry/registry.json _site/registry/registry.json
+          cp -r caf26m/workshop-ui/* _site/
+          cp caf26m/registry/registry.json _site/registry/registry.json
           touch _site/.nojekyll
 
       - name: Upload Pages artifact

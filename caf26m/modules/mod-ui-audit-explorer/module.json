@@ -1,0 +1,27 @@
+{
+  "$schema": "../../schemas/module.schema.json",
+  "id": "mod-ui-audit-explorer",
+  "name": "公開查驗與防偽履歷時間軸介面",
+  "version": "1.0.0",
+  "tier": "official",
+  "category": "ui",
+  "description": "為聯盟鏈產出零依賴公開查驗分頁，自動讀取所選業務模組的鍵值命名空間與安全協議，呈現可驗證的紀錄時間軸與防偽摘要。",
+  "tags": [
+    "ui",
+    "explorer",
+    "timeline",
+    "verification",
+    "public"
+  ],
+  "requires": [],
+  "optional": [
+    "mod-pqc-auth@^1.0.0"
+  ],
+  "conflicts": [],
+  "keyNamespaces": [],
+  "roles": [],
+  "integrity": {
+    "algorithm": "sha256",
+    "digest": "c4e1bf97406545dbf20c95512dbb079873d6f19a168bc11d9bb7a30ceeae35c1"
+  }
+}

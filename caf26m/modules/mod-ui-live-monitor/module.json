@@ -1,0 +1,29 @@
+{
+  "$schema": "../../schemas/module.schema.json",
+  "id": "mod-ui-live-monitor",
+  "name": "即時節點拓樸與 SSE 事件監控面板",
+  "version": "1.0.0",
+  "tier": "official",
+  "category": "ui",
+  "description": "將 consortium.yaml 的組織拓樸與埠號轉譯為視覺化監控面板，支援連線至各組織隔離 Gateway 檢視即時 SetEvent 事件串流。",
+  "tags": [
+    "ui",
+    "monitor",
+    "topology",
+    "sse",
+    "dashboard"
+  ],
+  "requires": [
+    "mod-sse-events@^1.0.0"
+  ],
+  "optional": [
+    "mod-prometheus-metrics@^1.0.0"
+  ],
+  "conflicts": [],
+  "keyNamespaces": [],
+  "roles": [],
+  "integrity": {
+    "algorithm": "sha256",
+    "digest": "42724511ad217117571ef917d807c329bf4507ef022b3466f5fd28821ab3d229"
+  }
+}

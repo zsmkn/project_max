@@ -1,0 +1,26 @@
+{
+  "$schema": "../../schemas/module.schema.json",
+  "id": "mod-ui-theme-soft",
+  "name": "現代簡約柔和亮色主題（Soft Minimal Theme）",
+  "version": "1.0.0",
+  "tier": "official",
+  "category": "ui",
+  "description": "控制裝配器產出之前端 CSS 設計系統（亮色柔和風格），與深色資安監控主題互斥。",
+  "tags": [
+    "ui",
+    "theme",
+    "minimal",
+    "light"
+  ],
+  "requires": [],
+  "optional": [],
+  "conflicts": [
+    "mod-ui-theme-dark"
+  ],
+  "keyNamespaces": [],
+  "roles": [],
+  "integrity": {
+    "algorithm": "sha256",
+    "digest": "4780da26502fb2663352e784bfad0db9c316f00b7ea7e7a6fb612aec78e6989a"
+  }
+}
